@@ -8,29 +8,52 @@
         <header th:replace="~{fragments/layout :: topbar('Claim Review', 'M1 · Claim Management')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <ul class="nav nav-pills mb-3">
-                <li class="nav-item"><a class="nav-link" th:classappend="${view != 'all'} ? 'active'" th:href="@{/officer/claims}">Pending review</a></li>
-                <li class="nav-item"><a class="nav-link" th:classappend="${view == 'all'} ? 'active'" th:href="@{/officer/claims(view='all')}">All claims</a></li>
-            </ul>
+            <div class="page-heading">
+                <div><p class="page-eyebrow">M1 · Claims officer</p><h2>Claim review queue</h2><p>Verify submissions and evaluate fraud indicators before decision.</p></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Pending review</div><div class="value" th:text="${pendingCount}">0</div></div><div class="icon bg-warning-subtle text-warning"><i class="bi bi-inbox"></i></div></div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Flagged</div><div class="value" th:text="${flaggedCount}">0</div></div><div class="icon bg-danger-subtle text-danger"><i class="bi bi-shield-exclamation"></i></div></div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Standard</div><div class="value" th:text="${submittedCount}">0</div></div><div class="icon bg-success-subtle text-success"><i class="bi bi-shield-check"></i></div></div></div></div>
+            </div>
+            <div class="queue-toolbar card mb-3">
+                <div class="nav nav-pills">
+                    <a class="nav-link" th:classappend="${view != 'all'} ? 'active'" th:href="@{/officer/claims}">Pending</a>
+                    <a class="nav-link" th:classappend="${view == 'all'} ? 'active'" th:href="@{/officer/claims(view='all')}">All claims</a>
+                </div>
+                <form class="filter-bar compact-filter" th:action="@{/officer/claims}" method="get">
+                    <input type="hidden" name="view" th:value="${view}">
+                    <div class="search-field"><i class="bi bi-search"></i><input type="search" name="search" class="form-control" th:value="${search}" placeholder="Customer or claim no."></div>
+                    <select name="risk" class="form-select filter-select">
+                        <option value="ALL" th:selected="${riskFilter == 'ALL'}">All risk levels</option>
+                        <option value="LOW" th:selected="${riskFilter == 'LOW'}">Low · 0–19</option>
+                        <option value="MEDIUM" th:selected="${riskFilter == 'MEDIUM'}">Medium · 20–49</option>
+                        <option value="HIGH" th:selected="${riskFilter == 'HIGH'}">High · 50–100</option>
+                    </select>
+                    <button class="btn btn-outline-primary" type="submit">Filter</button>
+                </form>
+            </div>
             <div class="card">
-                <table class="table table-hover">
-                    <thead><tr><th>Claim no.</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Fraud score</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+                <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Claim no.</th><th>Customer</th><th>Payout type</th><th class="text-end">Amount</th><th>Fraud score</th><th>Submitted</th><th>Status</th><th class="text-end">Action</th></tr></thead>
                     <tbody>
                     <tr th:each="c : ${claims}">
-                        <td class="mono" th:text="${c.claimNo}"></td>
-                        <td th:text="${c.customer.fullName}"></td>
+                        <td><a class="mono" th:href="@{/officer/claims/{id}(id=${c.id})}" th:text="${c.claimNo}"></a></td>
+                        <td><strong th:text="${c.customer.fullName}"></strong><small class="d-block text-muted mono" th:text="${c.customer.username}"></small></td>
                         <td th:text="${#strings.replace(c.claimType, '_', ' ')}"></td>
                         <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}"></td>
                         <td style="width:140px">
-                            <div class="d-flex align-items-center gap-2"><div class="risk-bar flex-grow-1"><span th:style="'width:' + ${c.fraudScore} + '%;background:' + (${c.fraudScore >= 50} ? '#f04438' : (${c.fraudScore >= 20} ? '#f79009' : '#12b76a'))"></span></div><small th:text="${c.fraudScore}"></small></div>
+                            <div class="d-flex align-items-center gap-2"><div class="risk-bar flex-grow-1"><span th:style="'width:' + ${c.fraudScore} + '%;background:' + (${c.fraudScore >= 50} ? '#f04438' : (${c.fraudScore >= 20} ? '#f79009' : '#12b76a'))"></span></div><strong th:text="${c.fraudScore}" th:class="${c.fraudScore >= 50} ? 'text-danger' : (${c.fraudScore >= 20} ? 'text-warning' : 'text-success')"></strong></div>
                         </td>
-                        <td th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></td>
+                        <td><span th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></span><small class="d-block text-muted" th:text="${#temporals.format(c.submittedAt, 'HH:mm')}"></small></td>
                         <td><span th:replace="~{fragments/layout :: badge(${c.status})}"></span></td>
-                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/officer/claims/{id}(id=${c.id})}">Open</a></td>
+                        <td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{/officer/claims/{id}(id=${c.id})}">Review <i class="bi bi-arrow-right ms-1"></i></a></td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="8" class="empty">No claims waiting for review.</td></tr>
+                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="8" class="empty"><i class="bi bi-check2-circle empty-icon text-success"></i><strong>No matching claims</strong><span>Try another risk level or search filter.</span></td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </div>

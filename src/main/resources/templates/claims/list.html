@@ -8,24 +8,49 @@
         <header th:replace="~{fragments/layout :: topbar('My Claims', 'M1 · Claim Management')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <div class="d-flex justify-content-end mb-3"><a class="btn btn-navy" th:href="@{/claims/new}"><i class="bi bi-plus"></i> Submit new claim</a></div>
+            <div class="page-heading">
+                <div>
+                    <p class="page-eyebrow">M1 · Customer workspace</p>
+                    <h2>Claims overview</h2>
+                    <p>Track submissions, reviews and payout outcomes.</p>
+                </div>
+                <a class="btn btn-navy" th:href="@{/claims/new}"><i class="bi bi-plus-lg me-1"></i> Submit new claim</a>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-xl-3"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">All claims</div><div class="value" th:text="${totalClaims}">0</div></div><div class="icon bg-primary-subtle text-primary"><i class="bi bi-folder2-open"></i></div></div></div></div>
+                <div class="col-6 col-xl-3"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Pending review</div><div class="value" th:text="${pendingClaims}">0</div></div><div class="icon bg-warning-subtle text-warning"><i class="bi bi-hourglass-split"></i></div></div></div></div>
+                <div class="col-6 col-xl-3"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Approved</div><div class="value" th:text="${approvedClaims}">0</div></div><div class="icon bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div></div></div></div>
+                <div class="col-6 col-xl-3"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Rejected</div><div class="value" th:text="${rejectedClaims}">0</div></div><div class="icon bg-danger-subtle text-danger"><i class="bi bi-x-circle"></i></div></div></div></div>
+            </div>
+            <form class="filter-bar card mb-3" th:action="@{/claims}" method="get">
+                <div class="search-field"><i class="bi bi-search"></i><input type="search" name="search" class="form-control" th:value="${search}" placeholder="Search claim or policy number"></div>
+                <select name="status" class="form-select filter-select">
+                    <option value="ALL" th:selected="${statusFilter == 'ALL'}">All statuses</option>
+                    <option th:each="s : ${claimStatuses}" th:value="${s}" th:text="${#strings.replace(s, '_', ' ')}" th:selected="${statusFilter == s.name()}"></option>
+                </select>
+                <button class="btn btn-outline-primary" type="submit">Apply</button>
+                <a class="btn btn-light" th:href="@{/claims}">Reset</a>
+            </form>
             <div class="card">
-                <table class="table table-hover">
-                    <thead><tr><th>Claim no.</th><th>Policy</th><th>Type</th><th class="text-end">Amount</th><th>Submitted</th><th>Status</th></tr></thead>
+                <div class="card-header d-flex justify-content-between align-items-center"><span>Claim records</span><span class="record-count" th:text="${#lists.size(claims)} + ' record(s)'"></span></div>
+                <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Claim no.</th><th>Policy</th><th>Payout type</th><th class="text-end">Amount</th><th>Submitted</th><th>Status</th><th class="text-end">Action</th></tr></thead>
                     <tbody>
-                    <tr th:each="c : ${claims}">
+                    <tr th:each="c : ${claims}" class="table-row-link">
                         <td><a class="mono" th:href="@{/claims/{id}(id=${c.id})}" th:text="${c.claimNo}"></a></td>
                         <td class="mono" th:text="${c.policyNo}"></td>
                         <td th:text="${#strings.replace(c.claimType, '_', ' ')}"></td>
                         <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}"></td>
-                        <td th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></td>
+                        <td><span th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></span><small class="d-block text-muted" th:text="${#temporals.format(c.submittedAt, 'HH:mm')}"></small></td>
                         <td><span th:replace="~{fragments/layout :: badge(${c.status.name() == 'FLAGGED' ? 'SUBMITTED' : c.status})}"></span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-light" th:href="@{/claims/{id}(id=${c.id})}">View <i class="bi bi-arrow-right ms-1"></i></a></td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="6" class="empty">You have not submitted any claims.</td></tr>
+                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="7" class="empty"><i class="bi bi-inbox empty-icon"></i><strong>No claims found</strong><span>Try changing the filters or submit a new claim.</span></td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
-            <p class="small text-muted mt-2">Claims under additional verification are shown as SUBMITTED until an officer completes the review.</p>
 
         </div>
     </main>

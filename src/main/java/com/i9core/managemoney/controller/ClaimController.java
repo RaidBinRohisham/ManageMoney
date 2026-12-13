@@ -2,6 +2,7 @@ package com.i9core.managemoney.controller;
 
 import com.i9core.managemoney.config.CurrentUser;
 import com.i9core.managemoney.model.Claim;
+import com.i9core.managemoney.model.ClaimStatus;
 import com.i9core.managemoney.model.ClaimType;
 import com.i9core.managemoney.model.User;
 import com.i9core.managemoney.service.BusinessException;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/claims")
@@ -28,8 +31,29 @@ public class ClaimController {
     }
 
     @GetMapping
-    public String list(@CurrentUser User user, Model model) {
-        model.addAttribute("claims", claimService.myClaims(user));
+    public String list(@CurrentUser User user,
+                       @RequestParam(required = false, defaultValue = "ALL") String status,
+                       @RequestParam(required = false, defaultValue = "") String search,
+                       Model model) {
+        List<Claim> claims = claimService.myClaims(user).stream()
+                .filter(claim -> "ALL".equalsIgnoreCase(status)
+                        || claim.getStatus().name().equalsIgnoreCase(status))
+                .filter(claim -> matchesClaimSearch(claim, search))
+                .toList();
+        model.addAttribute("claims", claims);
+        model.addAttribute("statusFilter", status.toUpperCase(Locale.ROOT));
+        model.addAttribute("search", search);
+        model.addAttribute("claimStatuses", ClaimStatus.values());
+        model.addAttribute("totalClaims", claimService.myClaims(user).size());
+        model.addAttribute("pendingClaims", claimService.myClaims(user).stream()
+                .filter(claim -> claim.getStatus() == ClaimStatus.SUBMITTED || claim.getStatus() == ClaimStatus.FLAGGED)
+                .count());
+        model.addAttribute("approvedClaims", claimService.myClaims(user).stream()
+                .filter(claim -> claim.getStatus() == ClaimStatus.APPROVED)
+                .count());
+        model.addAttribute("rejectedClaims", claimService.myClaims(user).stream()
+                .filter(claim -> claim.getStatus() == ClaimStatus.REJECTED)
+                .count());
         return "claims/list";
     }
 
@@ -61,5 +85,15 @@ public class ClaimController {
     public String detail(@CurrentUser User user, @PathVariable Long id, Model model) {
         model.addAttribute("claim", claimService.getForCustomer(id, user));
         return "claims/detail";
+    }
+
+    private boolean matchesClaimSearch(Claim claim, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+        String needle = search.trim().toLowerCase(Locale.ROOT);
+        return claim.getClaimNo().toLowerCase(Locale.ROOT).contains(needle)
+                || claim.getPolicyNo().toLowerCase(Locale.ROOT).contains(needle)
+                || claim.getClaimType().name().replace('_', ' ').toLowerCase(Locale.ROOT).contains(needle);
     }
 }

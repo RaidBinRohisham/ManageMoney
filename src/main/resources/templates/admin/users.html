@@ -8,25 +8,44 @@
         <header th:replace="~{fragments/layout :: topbar('Manage Users', 'M2 · Authentication & Security')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="page-heading">
+                <div><p class="page-eyebrow">M2 · Authentication & Security</p><h2>User management</h2><p>Control account access, roles and account status.</p></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Total users</div><div class="value" th:text="${totalUsers}">0</div></div><div class="icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div></div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Locked accounts</div><div class="value" th:text="${lockedUsers}">0</div></div><div class="icon bg-warning-subtle text-warning"><i class="bi bi-lock"></i></div></div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Disabled accounts</div><div class="value" th:text="${disabledUsers}">0</div></div><div class="icon bg-danger-subtle text-danger"><i class="bi bi-person-x"></i></div></div></div></div>
+            </div>
+            <form class="filter-bar card mb-3" th:action="@{/admin/users}" method="get">
+                <div class="search-field"><i class="bi bi-search"></i><input type="search" name="search" class="form-control" th:value="${search}" placeholder="Search name or username"></div>
+                <select name="role" class="form-select filter-select"><option value="ALL" th:selected="${roleFilter == 'ALL'}">All roles</option><option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${roleFilter == r.name()}"></option></select>
+                <select name="status" class="form-select filter-select"><option value="ALL" th:selected="${statusFilter == 'ALL'}">All statuses</option><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${statusFilter == s.name()}"></option></select>
+                <button class="btn btn-outline-primary" type="submit">Apply</button>
+                <a class="btn btn-light" th:href="@{/admin/users}">Reset</a>
+            </form>
             <div class="card">
-                <table class="table table-hover">
+                <div class="card-header d-flex justify-content-between"><span>User directory</span><span class="record-count" th:text="${#lists.size(users)} + ' account(s)'"></span></div>
+                <div class="table-responsive">
+                <table class="table table-hover align-middle">
                     <thead><tr><th>#</th><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Failed logins</th><th>Last login</th><th></th></tr></thead>
                     <tbody>
                     <tr th:each="u : ${users}">
                         <td th:text="${u.id}"></td>
                         <td class="mono" th:text="${u.username}"></td>
-                        <td th:text="${u.fullName}"></td>
+                        <td><strong th:text="${u.fullName}"></strong><small class="d-block text-muted" th:text="${u.email != null ? u.email : 'No email'}"></small></td>
                         <td><span th:replace="~{fragments/layout :: badge(${u.role})}"></span></td>
                         <td><span th:replace="~{fragments/layout :: badge(${u.status})}"></span></td>
                         <td th:text="${u.failedAttempts}"></td>
                         <td class="small" th:text="${u.lastLogin != null} ? ${#temporals.format(u.lastLogin, 'dd MMM yyyy, HH:mm')} : '-'"></td>
                         <td class="text-end text-nowrap">
-                            <form class="d-inline" th:if="${u.status.name() == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post"><button class="btn btn-sm btn-warning"><i class="bi bi-unlock"></i> Unlock</button></form>
-                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users/{id}(id=${u.id})}">Manage</a>
+                            <form class="d-inline" th:if="${u.status.name() == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post"><button class="btn btn-sm btn-warning" onclick="return confirm('Unlock this account?')"><i class="bi bi-unlock"></i> Unlock</button></form>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users/{id}(id=${u.id})}">Manage <i class="bi bi-arrow-right ms-1"></i></a>
                         </td>
                     </tr>
+                    <tr th:if="${#lists.isEmpty(users)}"><td colspan="8" class="empty"><i class="bi bi-person-slash empty-icon"></i><strong>No users found</strong><span>Try changing the search or filters.</span></td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </div>

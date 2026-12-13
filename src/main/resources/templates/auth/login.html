@@ -18,8 +18,10 @@
     </div>
     <div class="auth-form">
         <div class="box">
+            <div class="auth-brand-mobile d-none"><span class="brand-mark">M</span><strong>ManageMoney</strong></div>
             <h3 class="fw-bold mb-1">Welcome back</h3>
-            <p class="text-muted mb-4">Log in to your ManageMoney account.</p>
+            <p class="text-muted mb-3">Securely access your ManageMoney account.</p>
+            <div class="auth-step mb-4"><span class="active">1. Credentials</span><i class="bi bi-arrow-right"></i><span>2. OTP verification</span></div>
             <div class="alert alert-warning py-2" th:if="${param.required}">Please log in to continue.</div>
             <div class="alert alert-warning py-2" th:if="${param.locked}">Your session ended because the account is no longer active.</div>
             <div class="alert alert-success py-2" th:if="${success}" th:text="${success}"></div>
@@ -31,7 +33,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control form-control-lg" required>
+                    <div class="password-field"><input type="password" name="password" class="form-control form-control-lg" required><button type="button" class="password-toggle" aria-label="Show password"><i class="bi bi-eye"></i></button></div>
                 </div>
                 <button class="btn btn-navy btn-lg w-100" type="submit">Log in</button>
             </form>
@@ -46,5 +48,14 @@
         </div>
     </div>
 </div>
+<script>
+    document.querySelectorAll('.password-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            const input = button.parentElement.querySelector('input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+            button.innerHTML = input.type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+        });
+    });
+</script>
 </body>
 </html>

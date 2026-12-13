@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/admin")
 public class UserManagementController {
@@ -29,8 +31,26 @@ public class UserManagementController {
     }
 
     @GetMapping("/users")
-    public String users(Model model) {
-        model.addAttribute("users", authService.allUsers());
+    public String users(@RequestParam(required = false, defaultValue = "") String search,
+                        @RequestParam(required = false, defaultValue = "ALL") String role,
+                        @RequestParam(required = false, defaultValue = "ALL") String status,
+                        Model model) {
+        java.util.List<User> users = authService.allUsers().stream()
+                .filter(user -> "ALL".equalsIgnoreCase(role) || user.getRole().name().equalsIgnoreCase(role))
+                .filter(user -> "ALL".equalsIgnoreCase(status) || user.getStatus().name().equalsIgnoreCase(status))
+                .filter(user -> matchesUserSearch(user, search))
+                .toList();
+        model.addAttribute("users", users);
+        model.addAttribute("search", search);
+        model.addAttribute("roleFilter", role.toUpperCase(Locale.ROOT));
+        model.addAttribute("statusFilter", status.toUpperCase(Locale.ROOT));
+        model.addAttribute("roles", Role.values());
+        model.addAttribute("statuses", AccountStatus.values());
+        model.addAttribute("totalUsers", authService.allUsers().size());
+        model.addAttribute("lockedUsers", authService.allUsers().stream()
+                .filter(user -> user.getStatus() == AccountStatus.LOCKED).count());
+        model.addAttribute("disabledUsers", authService.allUsers().stream()
+                .filter(user -> user.getStatus() == AccountStatus.DISABLED).count());
         return "admin/users";
     }
 
@@ -74,8 +94,40 @@ public class UserManagementController {
     }
 
     @GetMapping("/security")
-    public String security(Model model) {
-        model.addAttribute("events", auditService.securityEvents());
+    public String security(@RequestParam(required = false, defaultValue = "") String search,
+                           @RequestParam(required = false, defaultValue = "ALL") String severity,
+                           Model model) {
+        java.util.List<com.i9core.managemoney.model.AuditLog> events = auditService.securityEvents().stream()
+                .filter(event -> "ALL".equalsIgnoreCase(severity) || event.getSeverity().name().equalsIgnoreCase(severity))
+                .filter(event -> matchesSecuritySearch(event, search))
+                .toList();
+        model.addAttribute("events", events);
+        model.addAttribute("search", search);
+        model.addAttribute("severityFilter", severity.toUpperCase(Locale.ROOT));
+        model.addAttribute("warningCount", auditService.securityEvents().stream()
+                .filter(event -> event.getSeverity() == com.i9core.managemoney.model.Severity.WARNING).count());
+        model.addAttribute("criticalCount", auditService.securityEvents().stream()
+                .filter(event -> event.getSeverity() == com.i9core.managemoney.model.Severity.CRITICAL).count());
         return "admin/security";
+    }
+
+    private boolean matchesUserSearch(User user, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+        String needle = search.trim().toLowerCase(Locale.ROOT);
+        return user.getUsername().toLowerCase(Locale.ROOT).contains(needle)
+                || (user.getFullName() != null && user.getFullName().toLowerCase(Locale.ROOT).contains(needle));
+    }
+
+    private boolean matchesSecuritySearch(com.i9core.managemoney.model.AuditLog event, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+        String needle = search.trim().toLowerCase(Locale.ROOT);
+        return event.getActor().toLowerCase(Locale.ROOT).contains(needle)
+                || event.getAction().toLowerCase(Locale.ROOT).contains(needle)
+                || (event.getDetails() != null && event.getDetails().toLowerCase(Locale.ROOT).contains(needle))
+                || event.getModule().toLowerCase(Locale.ROOT).contains(needle);
     }
 }

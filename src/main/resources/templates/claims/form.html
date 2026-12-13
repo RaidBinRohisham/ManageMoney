@@ -8,16 +8,21 @@
         <header th:replace="~{fragments/layout :: topbar('Submit Claim', 'M1 · Claim Management')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="page-heading">
+                <div><p class="page-eyebrow">M1 · Submit claim</p><h2>New payout claim</h2><p>Provide accurate policy and payout details for verification.</p></div>
+                <a class="btn btn-light" th:href="@{/claims}"><i class="bi bi-arrow-left me-1"></i> My claims</a>
+            </div>
             <div class="row g-3">
                 <div class="col-lg-7">
                     <div class="card">
-                        <div class="card-header">Claim details</div>
+                        <div class="card-header d-flex align-items-center gap-2"><span class="step-circle">1</span> Claim details</div>
                         <div class="card-body">
                             <form th:action="@{/claims}" method="post">
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Policy / certificate number</label>
-                                        <input type="text" name="policyNo" class="form-control mono" placeholder="ETQ12345678" th:value="${form_policyNo}" required>
+                                        <input type="text" name="policyNo" class="form-control mono text-uppercase" placeholder="ETQ12345678" pattern="[A-Za-z]{2,4}\d{6,10}" title="Example: ETQ12345678" th:value="${form_policyNo}" required>
+                                        <div class="form-text">Format: 2–4 letters followed by 6–10 digits.</div>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Payout type</label>
@@ -28,16 +33,18 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Amount (RM)</label>
-                                        <input type="number" name="amount" step="0.01" min="1" class="form-control" th:value="${form_amount}" required>
+                                        <input type="number" name="amount" step="0.01" min="1" max="1000000" class="form-control" th:value="${form_amount}" required>
+                                        <div class="form-text">Minimum RM 1.00 · Maximum RM 1,000,000.00</div>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Description</label>
-                                        <textarea name="description" rows="4" class="form-control" placeholder="Explain what the claim is for" th:text="${form_description}" required></textarea>
+                                        <textarea name="description" rows="4" minlength="10" maxlength="1000" class="form-control" placeholder="Explain what the claim is for" th:text="${form_description}" required></textarea>
+                                        <div class="form-text"><span id="descriptionCount" th:text="${form_description != null ? #strings.length(form_description) : 0}">0</span>/1000 characters · Minimum 10</div>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Supporting document</label>
                                         <input type="file" class="form-control" disabled>
-                                        <div class="form-text">Document upload will be enabled in the final phase.</div>
+                                        <div class="form-text"><i class="bi bi-info-circle me-1"></i>Document upload is not required in this demo.</div>
                                     </div>
                                 </div>
                                 <div class="mt-4 d-flex gap-2">
@@ -67,5 +74,12 @@
     </main>
 </div>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    const description = document.querySelector('textarea[name="description"]');
+    const descriptionCount = document.getElementById('descriptionCount');
+    if (description && descriptionCount) {
+        description.addEventListener('input', () => descriptionCount.textContent = description.value.length);
+    }
+</script>
 </body>
 </html>

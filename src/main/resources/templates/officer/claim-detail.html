@@ -8,7 +8,10 @@
         <header th:replace="~{fragments/layout :: topbar('Review Claim', 'M1 · Claim Management')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <a th:href="@{/officer/claims}" class="small"><i class="bi bi-arrow-left"></i> Back to review queue</a>
+            <div class="page-heading compact">
+                <div><p class="page-eyebrow">M1 · Claim review</p><h2 class="mono" th:text="${claim.claimNo}"></h2></div>
+                <a th:href="@{/officer/claims}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Review queue</a>
+            </div>
             <div class="row g-3 mt-1">
                 <div class="col-lg-7">
                     <div class="card mb-3">
@@ -29,12 +32,12 @@
                 </div>
                 <div class="col-lg-5">
                     <div class="card mb-3" th:classappend="${claim.fraudScore >= 50} ? 'border-danger'">
-                        <div class="card-header"><i class="bi bi-incognito"></i> Fraud detection (MC001)</div>
+                        <div class="card-header d-flex justify-content-between"><span><i class="bi bi-shield-exclamation me-1"></i> Fraud detection (MC001)</span><span class="badge" th:classappend="${claim.fraudScore >= 50} ? 'text-bg-danger' : (${claim.fraudScore >= 20} ? 'text-bg-warning' : 'text-bg-success')" th:text="${claim.fraudScore >= 50} ? 'HIGH RISK' : (${claim.fraudScore >= 20} ? 'MEDIUM RISK' : 'LOW RISK')"></span></div>
                         <div class="card-body">
                             <div class="d-flex justify-content-between mb-1"><span>Risk score</span><strong th:text="${claim.fraudScore} + ' / 100'"></strong></div>
                             <div class="risk-bar mb-3"><span th:style="'width:' + ${claim.fraudScore} + '%;background:' + (${claim.fraudScore >= 50} ? '#f04438' : (${claim.fraudScore >= 20} ? '#f79009' : '#12b76a'))"></span></div>
-                            <div class="small text-muted mb-1">Indicators</div>
-                            <ul class="small mb-0"><li th:each="f : ${#strings.arraySplit(claim.fraudFlags, ';')}" th:text="${#strings.trim(f)}"></li></ul>
+                            <div class="small text-muted mb-2">Detected indicators</div>
+                            <ul class="indicator-list mb-0"><li th:each="f : ${#strings.arraySplit(claim.fraudFlags, ';')}"><i class="bi bi-exclamation-circle me-2"></i><span th:text="${#strings.trim(f)}"></span></li></ul>
                             <div class="alert alert-warning small mt-3 mb-0" th:if="${claim.status.name() == 'FLAGGED'}">Flagged claim. Remarks are required before approval.</div>
                         </div>
                     </div>
@@ -42,11 +45,12 @@
                         <div class="card-header">Decision</div>
                         <div class="card-body">
                             <form method="post">
-                                <label class="form-label">Remarks</label>
-                                <textarea name="remarks" class="form-control mb-3" rows="3" placeholder="Reason / verification notes"></textarea>
+                                <label class="form-label">Officer remarks <span class="text-danger" th:if="${claim.status.name() == 'FLAGGED'}">*</span></label>
+                                <textarea name="remarks" class="form-control mb-2" rows="3" minlength="5" th:required="${claim.status.name() == 'FLAGGED'}" placeholder="Verification notes or reason for the decision"></textarea>
+                                <div class="form-text mb-3">Remarks are mandatory for rejection and for flagged claims approved.</div>
                                 <div class="d-flex gap-2">
-                                    <button class="btn btn-success" th:formaction="@{/officer/claims/{id}/approve(id=${claim.id})}"><i class="bi bi-check-lg"></i> Approve &amp; credit wallet</button>
-                                    <button class="btn btn-outline-danger" th:formaction="@{/officer/claims/{id}/reject(id=${claim.id})}"><i class="bi bi-x-lg"></i> Reject</button>
+                                    <button class="btn btn-success" th:formaction="@{/officer/claims/{id}/approve(id=${claim.id})}" onclick="return confirm('Approve this claim and credit the customer wallet?')"><i class="bi bi-check-lg"></i> Approve &amp; credit</button>
+                                    <button class="btn btn-outline-danger" th:formaction="@{/officer/claims/{id}/reject(id=${claim.id})}" onclick="return confirm('Reject this claim?')"><i class="bi bi-x-lg"></i> Reject</button>
                                 </div>
                             </form>
                         </div>

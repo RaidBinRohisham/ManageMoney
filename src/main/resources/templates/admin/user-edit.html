@@ -8,11 +8,14 @@
         <header th:replace="~{fragments/layout :: topbar('Manage User', 'M2 · Authentication & Security')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <a th:href="@{/admin/users}" class="small"><i class="bi bi-arrow-left"></i> Back to users</a>
+            <div class="page-heading compact">
+                <div><p class="page-eyebrow">M2 · User administration</p><h2 th:text="${user.fullName}"></h2></div>
+                <a th:href="@{/admin/users}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Back to users</a>
+            </div>
             <div class="row g-3 mt-1">
                 <div class="col-lg-6">
                     <div class="card">
-                        <div class="card-header" th:text="${user.fullName}"></div>
+                        <div class="card-header d-flex justify-content-between"><span>Account profile</span><span th:replace="~{fragments/layout :: badge(${user.status})}"></span></div>
                         <div class="card-body">
                             <dl>
                                 <div class="dl-row"><dt>Username</dt><dd class="mono" th:text="${user.username}"></dd></div>
@@ -22,11 +25,11 @@
                                 <div class="dl-row"><dt>Failed logins</dt><dd th:text="${user.failedAttempts}"></dd></div>
                             </dl>
                             <form th:action="@{/admin/users/{id}(id=${user.id})}" method="post" class="row g-3">
-                                <div class="col-6"><label class="form-label">Role</label>
+                                <div class="col-md-6"><label class="form-label">Role</label>
                                     <select name="role" class="form-select"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == user.role}"></option></select></div>
-                                <div class="col-6"><label class="form-label">Status</label>
+                                <div class="col-md-6"><label class="form-label">Status</label>
                                     <select name="status" class="form-select"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == user.status}"></option></select></div>
-                                <div class="col-12"><button class="btn btn-navy">Save changes</button></div>
+                                <div class="col-12 d-flex gap-2"><button class="btn btn-navy">Save changes</button><a class="btn btn-light" th:href="@{/admin/users/{id}(id=${user.id})}">Discard</a></div>
                             </form>
                         </div>
                     </div>
@@ -36,8 +39,9 @@
                         <div class="card-header">Reset password</div>
                         <div class="card-body">
                             <form th:action="@{/admin/users/{id}/reset-password(id=${user.id})}" method="post">
-                                <input type="password" name="newPassword" class="form-control mb-2" placeholder="New password (min 8 characters)" required>
-                                <button class="btn btn-outline-danger">Reset password</button>
+                                <input type="password" name="newPassword" minlength="8" class="form-control mb-2" placeholder="New password (min 8 characters)" required>
+                                <div class="form-text mb-3">Use at least 8 characters. The current demo also accepts alphanumeric passwords.</div>
+                                <button class="btn btn-outline-danger" onclick="return confirm('Reset this user password?')">Reset password</button>
                             </form>
                             <p class="small text-muted mt-3 mb-0">All changes are written to the audit log with your username.</p>
                         </div>

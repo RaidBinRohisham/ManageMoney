@@ -18,6 +18,7 @@
     </div>
     <div class="auth-form">
         <div class="box">
+            <div class="auth-brand-mobile d-none"><span class="brand-mark">M</span><strong>ManageMoney</strong></div>
             <div class="mb-3"><span class="badge text-bg-light border">Step 2 of 2 &middot; Multi-factor authentication</span></div>
             <h3 class="fw-bold mb-1">Enter your OTP</h3>
             <p class="text-muted">We sent a 6-digit code to the phone number ending <strong th:text="${pendingUser.phone != null and pendingUser.phone.length() > 3 ? pendingUser.phone.substring(pendingUser.phone.length() - 4) : '****'}">0000</strong>.</p>
@@ -39,5 +40,11 @@
         </div>
     </div>
 </div>
+<script>
+    const otp = document.querySelector('input[name="otp"]');
+    if (otp) {
+        otp.addEventListener('input', () => otp.value = otp.value.replace(/\D/g, '').slice(0, 6));
+    }
+</script>
 </body>
 </html>

@@ -8,7 +8,10 @@
         <header th:replace="~{fragments/layout :: topbar('Claim Details', 'M1 · Claim Management')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <a th:href="@{/claims}" class="small"><i class="bi bi-arrow-left"></i> Back to my claims</a>
+            <div class="page-heading compact">
+                <div><p class="page-eyebrow">M1 · Claim details</p><h2 class="mono" th:text="${claim.claimNo}"></h2></div>
+                <a th:href="@{/claims}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Back to claims</a>
+            </div>
             <div class="row g-3 mt-1">
                 <div class="col-lg-7">
                     <div class="card">

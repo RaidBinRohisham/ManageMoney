@@ -18,6 +18,7 @@
     </div>
     <div class="auth-form">
         <div class="box" style="max-width:440px">
+            <div class="auth-brand-mobile d-none"><span class="brand-mark">M</span><strong>ManageMoney</strong></div>
             <h3 class="fw-bold mb-1">Create your account</h3>
             <p class="text-muted mb-4">An eMoney wallet is created for you automatically.</p>
             <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
@@ -35,8 +36,8 @@
                     <input type="text" name="username" class="form-control" th:value="${form_username}" required>
                 </div>
                 <div class="row g-3 mb-3">
-                    <div class="col-6"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
-                    <div class="col-6"><label class="form-label">Confirm</label><input type="password" name="confirmPassword" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Password</label><input type="password" name="password" minlength="8" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Confirm</label><input type="password" name="confirmPassword" minlength="8" class="form-control" required></div>
                 </div>
                 <div class="form-text mb-3">At least 8 characters with letters and numbers.</div>
                 <button class="btn btn-navy btn-lg w-100" type="submit">Register</button>
@@ -45,5 +46,21 @@
         </div>
     </div>
 </div>
+<script>
+    const form = document.querySelector('form[action$="/register"]');
+    if (form) {
+        form.addEventListener('submit', event => {
+            const password = form.elements.password;
+            const confirmation = form.elements.confirmPassword;
+            if (password.value !== confirmation.value) {
+                event.preventDefault();
+                confirmation.setCustomValidity('Passwords do not match.');
+                confirmation.reportValidity();
+            } else {
+                confirmation.setCustomValidity('');
+            }
+        });
+    }
+</script>
 </body>
 </html>

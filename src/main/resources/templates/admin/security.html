@@ -8,9 +8,23 @@
         <header th:replace="~{fragments/layout :: topbar('Security Events', 'M2 · Authentication & Security')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <p class="text-muted">Failed logins, account lockouts, MFA failures, bypass attempts and other warning or critical events.</p>
+            <div class="page-heading">
+                <div><p class="page-eyebrow">M2 · Security monitoring</p><h2>Security events</h2><p>Review failed authentication, account lockouts, MFA failures and bypass attempts.</p></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Warning events</div><div class="value" th:text="${warningCount}">0</div></div><div class="icon bg-warning-subtle text-warning"><i class="bi bi-exclamation-triangle"></i></div></div></div></div>
+                <div class="col-md-6"><div class="card stat"><div class="d-flex justify-content-between"><div><div class="label">Critical events</div><div class="value" th:text="${criticalCount}">0</div></div><div class="icon bg-danger-subtle text-danger"><i class="bi bi-shield-exclamation"></i></div></div></div></div>
+            </div>
+            <form class="filter-bar card mb-3" th:action="@{/admin/security}" method="get">
+                <div class="search-field"><i class="bi bi-search"></i><input type="search" name="search" class="form-control" th:value="${search}" placeholder="Search actor, action or details"></div>
+                <select name="severity" class="form-select filter-select"><option value="ALL" th:selected="${severityFilter == 'ALL'}">All severities</option><option value="WARNING" th:selected="${severityFilter == 'WARNING'}">Warning</option><option value="CRITICAL" th:selected="${severityFilter == 'CRITICAL'}">Critical</option></select>
+                <button class="btn btn-outline-primary" type="submit">Apply</button>
+                <a class="btn btn-light" th:href="@{/admin/security}">Reset</a>
+            </form>
             <div class="card">
-                <table class="table">
+                <div class="card-header d-flex justify-content-between"><span>Security audit trail</span><span class="record-count" th:text="${#lists.size(events)} + ' event(s)'"></span></div>
+                <div class="table-responsive">
+                <table class="table table-hover align-middle">
                     <thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Module</th><th>Details</th><th>Severity</th></tr></thead>
                     <tbody>
                     <tr th:each="l : ${events}">
@@ -24,6 +38,7 @@
                     <tr th:if="${#lists.isEmpty(events)}"><td colspan="6" class="empty">No security events.</td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
 
         </div>

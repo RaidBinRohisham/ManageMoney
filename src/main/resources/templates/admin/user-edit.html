@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage User')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Manage User', 'M2 · Authentication & Security')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/admin/users}" class="small"><i class="bi bi-arrow-left"></i> Back to users</a>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header" th:text="${user.fullName}"></div>
+                        <div class="card-body">
+                            <dl>
+                                <div class="dl-row"><dt>Username</dt><dd class="mono" th:text="${user.username}"></dd></div>
+                                <div class="dl-row"><dt>Email</dt><dd th:text="${user.email}"></dd></div>
+                                <div class="dl-row"><dt>Phone</dt><dd th:text="${user.phone}"></dd></div>
+                                <div class="dl-row"><dt>Registered</dt><dd th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}"></dd></div>
+                                <div class="dl-row"><dt>Failed logins</dt><dd th:text="${user.failedAttempts}"></dd></div>
+                            </dl>
+                            <form th:action="@{/admin/users/{id}(id=${user.id})}" method="post" class="row g-3">
+                                <div class="col-6"><label class="form-label">Role</label>
+                                    <select name="role" class="form-select"><option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == user.role}"></option></select></div>
+                                <div class="col-6"><label class="form-label">Status</label>
+                                    <select name="status" class="form-select"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == user.status}"></option></select></div>
+                                <div class="col-12"><button class="btn btn-navy">Save changes</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">Reset password</div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/users/{id}/reset-password(id=${user.id})}" method="post">
+                                <input type="password" name="newPassword" class="form-control mb-2" placeholder="New password (min 8 characters)" required>
+                                <button class="btn btn-outline-danger">Reset password</button>
+                            </form>
+                            <p class="small text-muted mt-3 mb-0">All changes are written to the audit log with your username.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

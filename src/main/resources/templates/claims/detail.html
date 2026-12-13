@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claim Details')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Claim Details', 'M1 · Claim Management')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/claims}" class="small"><i class="bi bi-arrow-left"></i> Back to my claims</a>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center"><span class="mono" th:text="${claim.claimNo}"></span><span th:replace="~{fragments/layout :: badge(${claim.status.name() == 'FLAGGED' ? 'SUBMITTED' : claim.status})}"></span></div>
+                        <div class="card-body">
+                            <dl class="mb-0">
+                                <div class="dl-row"><dt>Policy number</dt><dd class="mono" th:text="${claim.policyNo}"></dd></div>
+                                <div class="dl-row"><dt>Payout type</dt><dd th:text="${#strings.replace(claim.claimType, '_', ' ')}"></dd></div>
+                                <div class="dl-row"><dt>Amount</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(claim.amount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                                <div class="dl-row"><dt>Description</dt><dd th:text="${claim.description}"></dd></div>
+                                <div class="dl-row"><dt>Submitted</dt><dd th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${claim.remarks}"><dt>Officer remarks</dt><dd th:text="${claim.remarks}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-header">Status</div>
+                        <div class="card-body">
+                            <ul class="timeline">
+                                <li class="done"><span class="dot"></span><div class="fw-semibold">Claim submitted</div><div class="when" th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy, HH:mm')}"></div></li>
+                                <li th:classappend="${claim.reviewedAt != null} ? (${claim.status.name() == 'REJECTED'} ? 'fail' : 'done') : 'current'"><span class="dot"></span>
+                                    <div class="fw-semibold" th:text="${claim.reviewedAt == null} ? 'Under review' : (${claim.status.name() == 'REJECTED'} ? 'Rejected' : 'Approved')"></div>
+                                    <div class="when" th:text="${claim.reviewedAt != null} ? ${#temporals.format(claim.reviewedAt, 'dd MMM yyyy, HH:mm')} : 'Waiting for claims officer'"></div></li>
+                                <li th:classappend="${claim.status.name() == 'APPROVED'} ? 'done'"><span class="dot"></span><div class="fw-semibold">Credited to eMoney wallet</div>
+                                    <div class="when" th:if="${claim.status.name() == 'APPROVED'}"><a th:href="@{/wallet/transactions}">See transaction</a></div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

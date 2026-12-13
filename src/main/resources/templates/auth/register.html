@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-hero">
+        <div class="d-flex align-items-center gap-2"><span class="brand-mark" style="width:40px;height:40px;border-radius:10px;background:#f5b800;color:#0f1e3d;display:grid;place-items:center;font-weight:800">M</span><strong class="fs-5">ManageMoney</strong></div>
+        <div>
+            <h2>Your insurance payouts, <span class="gold">instantly</span> in your eMoney wallet.</h2>
+            <p class="mt-3" style="color:#c3cbe0">Etiqa Digital Payout via eMoney. Claims, surrender, surplus sharing and cashback in one place.</p>
+            <ul class="mt-4">
+                <li><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Payouts credited the moment a claim is approved</li>
+                <li><i class="bi bi-bank text-warning me-2"></i>Withdraw to your own bank account with OTP</li>
+                <li><i class="bi bi-shield-lock-fill text-warning me-2"></i>MFA, fraud detection and full audit trail (BNM RMiT)</li>
+            </ul>
+        </div>
+        <small style="color:#8d98b3">I9 CORE &middot; Special Topic Project</small>
+    </div>
+    <div class="auth-form">
+        <div class="box" style="max-width:440px">
+            <h3 class="fw-bold mb-1">Create your account</h3>
+            <p class="text-muted mb-4">An eMoney wallet is created for you automatically.</p>
+            <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
+            <form th:action="@{/register}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Full name (as in IC)</label>
+                    <input type="text" name="fullName" class="form-control" th:value="${form_fullName}" required>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" th:value="${form_email}"></div>
+                    <div class="col-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" th:value="${form_phone}" placeholder="01xxxxxxxx"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" th:value="${form_username}" required>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6"><label class="form-label">Password</label><input type="password" name="password" class="form-control" required></div>
+                    <div class="col-6"><label class="form-label">Confirm</label><input type="password" name="confirmPassword" class="form-control" required></div>
+                </div>
+                <div class="form-text mb-3">At least 8 characters with letters and numbers.</div>
+                <button class="btn btn-navy btn-lg w-100" type="submit">Register</button>
+            </form>
+            <p class="text-center mt-3">Already registered? <a th:href="@{/login}">Log in</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

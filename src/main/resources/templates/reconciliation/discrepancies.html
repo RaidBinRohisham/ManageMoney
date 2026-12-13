@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Discrepancies')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Discrepancies', 'M6 · Reconciliation')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <ul class="nav nav-pills mb-3">
+                <li class="nav-item"><a class="nav-link" th:classappend="${status == 'OPEN'} ? 'active'" th:href="@{/officer/reconciliation/discrepancies}">Open</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${status == 'RESOLVED'} ? 'active'" th:href="@{/officer/reconciliation/discrepancies(status='RESOLVED')}">Resolved</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${status == 'ALL'} ? 'active'" th:href="@{/officer/reconciliation/discrepancies(status='ALL')}">All</a></li>
+            </ul>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Payout ref.</th><th>Customer</th><th>Issue</th><th class="text-end">Expected</th><th class="text-end">Actual</th><th>Detected</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${discrepancies}">
+                        <td class="mono" th:text="${d.payoutRecord.payoutRef}"></td>
+                        <td th:text="${d.payoutRecord.customer.fullName}"></td>
+                        <td class="small fw-semibold" th:text="${#strings.replace(d.issueType, '_', ' ')}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(d.expectedAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="text-end text-danger" th:text="${#numbers.formatDecimal(d.actualAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="small" th:text="${#temporals.format(d.detectedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${d.status})}"></span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/officer/reconciliation/discrepancies/{id}(id=${d.id})}">Open</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(discrepancies)}"><td colspan="8" class="empty">No discrepancies. Run matching on the Payout Records page to detect new ones.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

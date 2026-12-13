@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Discrepancy')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Discrepancy', 'M6 · Reconciliation')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/officer/reconciliation/discrepancies}" class="small"><i class="bi bi-arrow-left"></i> Back to discrepancies</a>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">Etiqa payout record</div>
+                        <div class="card-body"><dl class="mb-0">
+                            <div class="dl-row"><dt>Payout ref.</dt><dd class="mono" th:text="${d.payoutRecord.payoutRef}"></dd></div>
+                            <div class="dl-row"><dt>Customer</dt><dd th:text="${d.payoutRecord.customer.fullName}"></dd></div>
+                            <div class="dl-row"><dt>Type</dt><dd th:text="${#strings.replace(d.payoutRecord.payoutType, '_', ' ')}"></dd></div>
+                            <div class="dl-row"><dt>Amount</dt><dd class="fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(d.expectedAmount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                            <div class="dl-row"><dt>Payout date</dt><dd th:text="${#temporals.format(d.payoutRecord.payoutDate, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                        </dl></div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header">eMoney wallet transaction</div>
+                        <div class="card-body">
+                            <dl class="mb-0" th:if="${txn != null}">
+                                <div class="dl-row"><dt>Transaction ref.</dt><dd class="mono" th:text="${txn.refNo}"></dd></div>
+                                <div class="dl-row"><dt>Wallet</dt><dd class="mono" th:text="${txn.wallet.walletNo}"></dd></div>
+                                <div class="dl-row"><dt>Amount</dt><dd class="fw-bold text-danger" th:text="'RM ' + ${#numbers.formatDecimal(txn.amount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                                <div class="dl-row"><dt>Date</dt><dd th:text="${#temporals.format(txn.createdAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                            </dl>
+                            <div class="empty" th:if="${txn == null}"><i class="bi bi-question-circle fs-3"></i><div>No wallet credit found for this payout reference.</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span th:text="${#strings.replace(d.issueType, '_', ' ')} + ' · variance RM ' + ${#numbers.formatDecimal(d.expectedAmount.subtract(d.actualAmount).abs(), 1, 'COMMA', 2, 'POINT')}"></span>
+                            <span th:replace="~{fragments/layout :: badge(${d.status})}"></span>
+                        </div>
+                        <div class="card-body">
+                            <form th:if="${d.status.name() == 'OPEN'}" th:action="@{/officer/reconciliation/discrepancies/{id}/resolve(id=${d.id})}" method="post">
+                                <label class="form-label">Resolution note</label>
+                                <textarea name="note" class="form-control mb-3" rows="3" placeholder="e.g. Batch file corrected, balance adjustment approved by finance manager"></textarea>
+                                <button class="btn btn-navy">Mark as resolved</button>
+                            </form>
+                            <dl class="mb-0" th:if="${d.status.name() == 'RESOLVED'}">
+                                <div class="dl-row"><dt>Resolved by</dt><dd th:text="${d.resolvedBy} + ' on ' + ${#temporals.format(d.resolvedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row"><dt>Note</dt><dd th:text="${d.resolutionNote}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

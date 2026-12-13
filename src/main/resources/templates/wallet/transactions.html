@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transaction History')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Transaction History', 'M5 · eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form class="row g-2 align-items-end" th:action="@{/wallet/transactions}" method="get">
+                        <div class="col-md-2"><label class="form-label small">Type</label>
+                            <select name="type" class="form-select"><option value="">All</option><option value="CREDIT" th:selected="${type == 'CREDIT'}">Credit</option><option value="DEBIT" th:selected="${type == 'DEBIT'}">Debit</option></select></div>
+                        <div class="col-md-3"><label class="form-label small">Category</label>
+                            <select name="category" class="form-select"><option value="">All</option><option th:each="c : ${categories}" th:value="${c}" th:text="${#strings.replace(c, '_', ' ')}" th:selected="${category == c}"></option></select></div>
+                        <div class="col-md-2"><label class="form-label small">From</label><input type="date" name="from" class="form-control" th:value="${from}"></div>
+                        <div class="col-md-2"><label class="form-label small">To</label><input type="date" name="to" class="form-control" th:value="${to}"></div>
+                        <div class="col-md-3 d-flex gap-2"><button class="btn btn-navy">Filter</button><a class="btn btn-outline-secondary" th:href="@{/wallet/transactions}">Reset</a></div>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Category</th><th class="text-end">Amount</th><th class="text-end">Balance</th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${transactions}">
+                        <td class="text-nowrap" th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td><a class="mono" th:href="@{/wallet/transactions/{id}(id=${t.id})}" th:text="${t.refNo}"></a></td>
+                        <td th:text="${t.description}"></td>
+                        <td class="small" th:text="${#strings.replace(t.category, '_', ' ')}"></td>
+                        <td class="text-end text-nowrap" th:classappend="${t.type.name() == 'CREDIT'} ? 'amount-credit' : 'amount-debit'" th:text="(${t.type.name() == 'CREDIT'} ? '+ ' : '- ') + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(t.balanceAfter, 1, 'COMMA', 2, 'POINT')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="6" class="empty">No transactions match the filter.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

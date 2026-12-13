@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard', null)}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-5">
+                    <div class="card balance-card h-100 p-4">
+                        <div class="muted small">eMoney balance &middot; <span class="mono" th:text="${wallet.walletNo}"></span></div>
+                        <div class="amount mt-1">RM <span th:text="${#numbers.formatDecimal(wallet.balance, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                        <div class="muted small mb-3">Daily withdrawal remaining: RM <span th:text="${#numbers.formatDecimal(remainingLimit, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a class="btn btn-gold" th:href="@{/withdrawals/new}"><i class="bi bi-box-arrow-up-right"></i> Withdraw</a>
+                            <a class="btn btn-outline-light" th:href="@{/claims/new}"><i class="bi bi-file-earmark-plus"></i> Submit claim</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between">Recent transactions <a class="small" th:href="@{/wallet/transactions}">View all</a></div>
+                        <table class="table">
+                            <tbody>
+                            <tr th:each="t : ${recent}">
+                                <td><a th:href="@{/wallet/transactions/{id}(id=${t.id})}" th:text="${t.description}"></a><div class="small text-muted" th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm')}"></div></td>
+                                <td class="text-end" th:classappend="${t.type.name() == 'CREDIT'} ? 'amount-credit' : 'amount-debit'" th:text="(${t.type.name() == 'CREDIT'} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recent)}"><td class="empty">No transactions yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">My claims <a class="small" th:href="@{/claims}">View all</a></div>
+                        <table class="table">
+                            <tbody>
+                            <tr th:each="c : ${claims}">
+                                <td><a class="mono" th:href="@{/claims/{id}(id=${c.id})}" th:text="${c.claimNo}"></a><div class="small text-muted" th:text="${c.claimType}"></div></td>
+                                <td th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                                <td class="text-end"><span th:replace="~{fragments/layout :: badge(${c.status})}"></span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(claims)}"><td class="empty">No claims submitted.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">My withdrawals <a class="small" th:href="@{/withdrawals}">Track all</a></div>
+                        <table class="table">
+                            <tbody>
+                            <tr th:each="w : ${withdrawals}">
+                                <td><a class="mono" th:href="@{/withdrawals/{id}(id=${w.id})}" th:text="${w.refNo}"></a><div class="small text-muted" th:text="${w.bankAccount.bankName}"></div></td>
+                                <td th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                                <td class="text-end"><span th:replace="~{fragments/layout :: badge(${w.status})}"></span></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(withdrawals)}"><td class="empty">No withdrawals yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

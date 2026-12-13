@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verify OTP')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-hero">
+        <div class="d-flex align-items-center gap-2"><span class="brand-mark" style="width:40px;height:40px;border-radius:10px;background:#f5b800;color:#0f1e3d;display:grid;place-items:center;font-weight:800">M</span><strong class="fs-5">ManageMoney</strong></div>
+        <div>
+            <h2>Your insurance payouts, <span class="gold">instantly</span> in your eMoney wallet.</h2>
+            <p class="mt-3" style="color:#c3cbe0">Etiqa Digital Payout via eMoney. Claims, surrender, surplus sharing and cashback in one place.</p>
+            <ul class="mt-4">
+                <li><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Payouts credited the moment a claim is approved</li>
+                <li><i class="bi bi-bank text-warning me-2"></i>Withdraw to your own bank account with OTP</li>
+                <li><i class="bi bi-shield-lock-fill text-warning me-2"></i>MFA, fraud detection and full audit trail (BNM RMiT)</li>
+            </ul>
+        </div>
+        <small style="color:#8d98b3">I9 CORE &middot; Special Topic Project</small>
+    </div>
+    <div class="auth-form">
+        <div class="box">
+            <div class="mb-3"><span class="badge text-bg-light border">Step 2 of 2 &middot; Multi-factor authentication</span></div>
+            <h3 class="fw-bold mb-1">Enter your OTP</h3>
+            <p class="text-muted">We sent a 6-digit code to the phone number ending <strong th:text="${pendingUser.phone != null and pendingUser.phone.length() > 3 ? pendingUser.phone.substring(pendingUser.phone.length() - 4) : '****'}">0000</strong>.</p>
+            <div class="otp-sim mb-3" th:if="${simulatedOtp}">
+                <div><i class="bi bi-phone"></i> Simulated SMS (demo only)</div>
+                <div class="code" th:text="${simulatedOtp}">000000</div>
+            </div>
+            <div class="alert alert-success py-2" th:if="${success}" th:text="${success}"></div>
+            <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
+            <form th:action="@{/mfa}" method="post">
+                <input type="text" name="otp" maxlength="6" inputmode="numeric" pattern="\d{6}" class="form-control form-control-lg otp-input mb-3" placeholder="------" required autofocus>
+                <button class="btn btn-navy btn-lg w-100" type="submit">Verify and continue</button>
+            </form>
+            <div class="d-flex justify-content-between mt-3">
+                <form th:action="@{/mfa/resend}" method="post"><button class="btn btn-link p-0" type="submit">Resend code</button></form>
+                <a th:href="@{/logout}">Cancel</a>
+            </div>
+            <p class="small text-muted mt-4">OTP expires in 5 minutes. Pages cannot be opened until this step is complete.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Claim')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Review Claim', 'M1 · Claim Management')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/officer/claims}" class="small"><i class="bi bi-arrow-left"></i> Back to review queue</a>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-7">
+                    <div class="card mb-3">
+                        <div class="card-header d-flex justify-content-between align-items-center"><span class="mono" th:text="${claim.claimNo}"></span><span th:replace="~{fragments/layout :: badge(${claim.status})}"></span></div>
+                        <div class="card-body">
+                            <dl class="mb-0">
+                                <div class="dl-row"><dt>Customer</dt><dd th:text="${claim.customer.fullName} + ' (' + ${claim.customer.username} + ')'"></dd></div>
+                                <div class="dl-row"><dt>Policy number</dt><dd class="mono" th:text="${claim.policyNo}"></dd></div>
+                                <div class="dl-row"><dt>Payout type</dt><dd th:text="${#strings.replace(claim.claimType, '_', ' ')}"></dd></div>
+                                <div class="dl-row"><dt>Amount</dt><dd class="fs-5" th:text="'RM ' + ${#numbers.formatDecimal(claim.amount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                                <div class="dl-row"><dt>Description</dt><dd th:text="${claim.description}"></dd></div>
+                                <div class="dl-row"><dt>Submitted</dt><dd th:text="${#temporals.format(claim.submittedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${claim.reviewedBy}"><dt>Reviewed by</dt><dd th:text="${claim.reviewedBy} + ' on ' + ${#temporals.format(claim.reviewedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${claim.remarks}"><dt>Remarks</dt><dd th:text="${claim.remarks}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card mb-3" th:classappend="${claim.fraudScore >= 50} ? 'border-danger'">
+                        <div class="card-header"><i class="bi bi-incognito"></i> Fraud detection (MC001)</div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-1"><span>Risk score</span><strong th:text="${claim.fraudScore} + ' / 100'"></strong></div>
+                            <div class="risk-bar mb-3"><span th:style="'width:' + ${claim.fraudScore} + '%;background:' + (${claim.fraudScore >= 50} ? '#f04438' : (${claim.fraudScore >= 20} ? '#f79009' : '#12b76a'))"></span></div>
+                            <div class="small text-muted mb-1">Indicators</div>
+                            <ul class="small mb-0"><li th:each="f : ${#strings.arraySplit(claim.fraudFlags, ';')}" th:text="${#strings.trim(f)}"></li></ul>
+                            <div class="alert alert-warning small mt-3 mb-0" th:if="${claim.status.name() == 'FLAGGED'}">Flagged claim. Remarks are required before approval.</div>
+                        </div>
+                    </div>
+                    <div class="card" th:if="${claim.status.name() == 'SUBMITTED' or claim.status.name() == 'FLAGGED'}">
+                        <div class="card-header">Decision</div>
+                        <div class="card-body">
+                            <form method="post">
+                                <label class="form-label">Remarks</label>
+                                <textarea name="remarks" class="form-control mb-3" rows="3" placeholder="Reason / verification notes"></textarea>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-success" th:formaction="@{/officer/claims/{id}/approve(id=${claim.id})}"><i class="bi bi-check-lg"></i> Approve &amp; credit wallet</button>
+                                    <button class="btn btn-outline-danger" th:formaction="@{/officer/claims/{id}/reject(id=${claim.id})}"><i class="bi bi-x-lg"></i> Reject</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

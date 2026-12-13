@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My eMoney Wallet')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('My eMoney Wallet', 'M5 · eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                    <div class="card balance-card p-4 h-100">
+                        <div class="d-flex justify-content-between"><span class="muted">Etiqa eMoney Wallet</span><span class="mono muted" th:text="${wallet.walletNo}"></span></div>
+                        <div class="amount mt-3">RM <span th:text="${#numbers.formatDecimal(wallet.balance, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                        <div class="muted small" th:text="'Last updated ' + ${#temporals.format(wallet.updatedAt, 'dd MMM yyyy, HH:mm')}"></div>
+                        <div class="d-flex gap-2 mt-4">
+                            <a class="btn btn-gold" th:href="@{/withdrawals/new}">Withdraw to bank</a>
+                            <a class="btn btn-outline-light" th:href="@{/wallet/transactions}">History</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-6"><div class="card stat h-100"><div class="label">Total received</div><div class="value amount-credit" th:text="'RM ' + ${#numbers.formatDecimal(totalIn, 1, 'COMMA', 2, 'POINT')}"></div><div class="small text-muted">Payouts and refunds</div></div></div>
+                <div class="col-lg-3 col-6"><div class="card stat h-100"><div class="label">Total withdrawn</div><div class="value amount-debit" th:text="'RM ' + ${#numbers.formatDecimal(totalOut, 1, 'COMMA', 2, 'POINT')}"></div><div class="small text-muted">To bank accounts</div></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">Latest activity <a class="small" th:href="@{/wallet/transactions}">Full history</a></div>
+                <table class="table table-hover">
+                    <tbody>
+                    <tr th:each="t : ${recent}">
+                        <td style="width:44px"><i class="bi fs-5" th:classappend="${t.type.name() == 'CREDIT'} ? 'bi-arrow-down-left-circle text-success' : 'bi-arrow-up-right-circle text-danger'"></i></td>
+                        <td><a th:href="@{/wallet/transactions/{id}(id=${t.id})}" th:text="${t.description}"></a><div class="small text-muted" th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm')}"></div></td>
+                        <td class="small text-muted" th:text="${#strings.replace(t.category, '_', ' ')}"></td>
+                        <td class="text-end" th:classappend="${t.type.name() == 'CREDIT'} ? 'amount-credit' : 'amount-debit'" th:text="(${t.type.name() == 'CREDIT'} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(recent)}"><td class="empty">No transactions yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track Withdrawals')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Track Withdrawals', 'M3 · Withdrawal')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex justify-content-end mb-3"><a class="btn btn-navy" th:href="@{/withdrawals/new}"><i class="bi bi-plus"></i> New withdrawal</a></div>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Reference</th><th>Bank</th><th class="text-end">Amount</th><th>Requested</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="w : ${withdrawals}">
+                        <td class="mono" th:text="${w.refNo}"></td>
+                        <td><span th:text="${w.bankAccount.bankName}"></span> <span class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(w.bankAccount.accountNo)}"></span></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${w.status})}"></span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/withdrawals/{id}(id=${w.id})}">Track</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(withdrawals)}"><td colspan="6" class="empty">No withdrawal requests yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

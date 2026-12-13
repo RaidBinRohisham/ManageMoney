@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Withdrawal Status')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Withdrawal Status', 'M3 · Withdrawal')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/withdrawals}" class="small"><i class="bi bi-arrow-left"></i> Back to withdrawals</a>
+            <div class="row g-3 mt-1" th:with="s=${w.status.name()}">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center"><span class="mono" th:text="${w.refNo}"></span><span th:replace="~{fragments/layout :: badge(${w.status})}"></span></div>
+                        <div class="card-body">
+                            <div class="display-6 fw-bold mb-3" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></div>
+                            <dl class="mb-0">
+                                <div class="dl-row"><dt>Bank</dt><dd th:text="${w.bankAccount.bankName}"></dd></div>
+                                <div class="dl-row"><dt>Account</dt><dd class="mono" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(w.bankAccount.accountNo)}"></dd></div>
+                                <div class="dl-row"><dt>Requested</dt><dd th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${w.remarks}"><dt>Remarks</dt><dd th:text="${w.remarks}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">Progress</div>
+                        <div class="card-body">
+                            <ul class="timeline">
+                                <li class="done"><span class="dot"></span><div class="fw-semibold">Request submitted (OTP verified)</div><div class="when" th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}"></div></li>
+                                <li th:classappend="${s == 'PENDING'} ? 'current' : (${s == 'REJECTED'} ? 'fail' : 'done')"><span class="dot"></span>
+                                    <div class="fw-semibold" th:text="${s == 'PENDING'} ? 'Waiting for verification' : (${s == 'REJECTED'} ? 'Rejected by finance' : 'Verified by finance')"></div>
+                                    <div class="when" th:text="${w.reviewedAt != null} ? ${#temporals.format(w.reviewedAt, 'dd MMM yyyy, HH:mm')} : 'Finance officer will review shortly'"></div></li>
+                                <li th:unless="${s == 'REJECTED'}" th:classappend="${s == 'CREDITED'} ? 'done' : (${s == 'FAILED' or s == 'REVERSED'} ? 'fail' : (${s == 'APPROVED'} ? 'current'))"><span class="dot"></span>
+                                    <div class="fw-semibold" th:text="${s == 'FAILED'} ? 'Bank transfer delayed, retrying' : (${s == 'REVERSED'} ? 'Transfer failed, amount refunded to wallet' : 'Sent to bank')"></div>
+                                    <div class="when" th:text="${w.processedAt != null} ? ${#temporals.format(w.processedAt, 'dd MMM yyyy, HH:mm')} : ''"></div></li>
+                                <li th:if="${s == 'REJECTED'}" class="done"><span class="dot"></span><div class="fw-semibold">Amount returned to eMoney wallet</div></li>
+                                <li th:unless="${s == 'REJECTED' or s == 'REVERSED'}" th:classappend="${s == 'CREDITED'} ? 'done'"><span class="dot"></span><div class="fw-semibold">Credited to your bank account</div></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

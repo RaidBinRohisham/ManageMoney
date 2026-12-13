@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard', null)}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6 col-xl-3">
+                    <a class="card stat d-flex flex-row align-items-center gap-3 text-decoration-none text-reset" th:href="@{/officer/claims}">
+                        <div class="icon bg-primary-subtle text-primary"><i class="bi bi-clipboard-check"></i></div>
+                        <div><div class="label">Claims to review</div><div class="value" th:text="${pendingClaims + flaggedClaims}">0</div><div class="small text-warning" th:text="${flaggedClaims} + ' flagged for fraud'"></div></div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <a class="card stat d-flex flex-row align-items-center gap-3 text-decoration-none text-reset" th:href="@{/officer/withdrawals}">
+                        <div class="icon bg-info-subtle text-info"><i class="bi bi-shield-check"></i></div>
+                        <div><div class="label">Withdrawals pending</div><div class="value" th:text="${pendingWithdrawals}">0</div><div class="small text-muted" th:text="${approvedWithdrawals} + ' approved, awaiting payout'"></div></div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <a class="card stat d-flex flex-row align-items-center gap-3 text-decoration-none text-reset" th:href="@{/officer/failures}">
+                        <div class="icon bg-danger-subtle text-danger"><i class="bi bi-arrow-repeat"></i></div>
+                        <div><div class="label">Failed payouts</div><div class="value" th:text="${failedPayouts}">0</div><div class="small text-muted">Need retry or reversal</div></div>
+                    </a>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <a class="card stat d-flex flex-row align-items-center gap-3 text-decoration-none text-reset" th:href="@{/officer/reconciliation}">
+                        <div class="icon bg-success-subtle text-success"><i class="bi bi-arrow-left-right"></i></div>
+                        <div><div class="label">Reconciliation match rate</div><div class="value" th:text="${recon.matchRate} + '%'">0%</div><div class="small text-muted" th:text="${recon.openIssues} + ' open discrepancies'"></div></div>
+                    </a>
+                </div>
+            </div>
+            <div class="row g-3 mb-3" th:if="${me.role.name() == 'ADMIN'}">
+                <div class="col-md-4"><a class="card stat text-decoration-none text-reset" th:href="@{/admin/users}"><div class="label">Registered users</div><div class="value" th:text="${userCount}">0</div></a></div>
+                <div class="col-md-4"><a class="card stat text-decoration-none text-reset" th:href="@{/admin/users}"><div class="label">Locked accounts</div><div class="value text-warning" th:text="${lockedCount}">0</div></a></div>
+                <div class="col-md-4"><a class="card stat text-decoration-none text-reset" th:href="@{/admin/security}"><div class="label">Security events (warning / critical)</div><div class="value"><span th:text="${warningCount}"></span> / <span class="text-danger" th:text="${criticalCount}"></span></div></a></div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">Latest system activity <a class="small" th:href="@{/officer/audit}">Open audit log</a></div>
+                <table class="table">
+                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Module</th><th>Details</th><th>Severity</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${latestLogs}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(l.timestamp, 'dd MMM, HH:mm:ss')}"></td>
+                        <td class="mono" th:text="${l.actor}"></td>
+                        <td class="small fw-semibold" th:text="${l.action}"></td>
+                        <td class="small" th:text="${l.module}"></td>
+                        <td class="small" th:text="${l.details}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${l.severity})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Audit & Change Log')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Audit & Change Log', 'M8 · Compliance')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3"><div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/officer/audit}" method="get">
+                    <div class="col-md-4"><label class="form-label small">Module</label>
+                        <select name="module" class="form-select"><option value="">All modules</option><option th:each="m : ${modules}" th:value="${m}" th:text="${m}" th:selected="${module == m}"></option></select></div>
+                    <div class="col-md-4 d-flex gap-2"><button class="btn btn-navy">Filter</button><button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print for BNM</button></div>
+                </form>
+            </div></div>
+            <div class="card">
+                <table class="table table-sm">
+                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Module</th><th>Details</th><th>Severity</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${logs}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(l.timestamp, 'dd MMM yyyy, HH:mm:ss')}"></td>
+                        <td class="mono" th:text="${l.actor}"></td>
+                        <td class="small fw-semibold" th:text="${l.action}"></td>
+                        <td class="small" th:text="${l.module}"></td>
+                        <td class="small" th:text="${l.details}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${l.severity})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Showing the latest 200 entries. Logs are append-only and cannot be edited from the application.</p>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review Withdrawal')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Review Withdrawal', 'M4 · Withdrawal Verification')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a th:href="@{/officer/withdrawals}" class="small"><i class="bi bi-arrow-left"></i> Back to queue</a>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center"><span class="mono" th:text="${w.refNo}"></span><span th:replace="~{fragments/layout :: badge(${w.status})}"></span></div>
+                        <div class="card-body">
+                            <dl class="mb-0">
+                                <div class="dl-row"><dt>Customer</dt><dd th:text="${w.user.fullName} + ' (' + ${w.user.username} + ')'"></dd></div>
+                                <div class="dl-row"><dt>Amount</dt><dd class="fs-5" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                                <div class="dl-row"><dt>Bank</dt><dd th:text="${w.bankAccount.bankName}"></dd></div>
+                                <div class="dl-row"><dt>Account no.</dt><dd class="mono" th:text="${w.bankAccount.accountNo}"></dd></div>
+                                <div class="dl-row"><dt>Account holder</dt><dd th:text="${w.bankAccount.holderName}"></dd></div>
+                                <div class="dl-row"><dt>Name check</dt><dd><span class="text-success" th:if="${#strings.equalsIgnoreCase(w.bankAccount.holderName, w.user.fullName)}"><i class="bi bi-check-circle"></i> Matches customer name</span><span class="text-danger" th:unless="${#strings.equalsIgnoreCase(w.bankAccount.holderName, w.user.fullName)}"><i class="bi bi-x-circle"></i> Mismatch</span></dd></div>
+                                <div class="dl-row"><dt>Requested</dt><dd th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${w.reviewedBy}"><dt>Reviewed by</dt><dd th:text="${w.reviewedBy} + ' on ' + ${#temporals.format(w.reviewedAt, 'dd MMM yyyy, HH:mm')}"></dd></div>
+                                <div class="dl-row" th:if="${w.remarks}"><dt>Remarks</dt><dd th:text="${w.remarks}"></dd></div>
+                                <div class="dl-row" th:if="${w.failureReason}"><dt>Bank response</dt><dd class="text-danger" th:text="${w.failureReason}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card" th:if="${w.status.name() == 'PENDING'}">
+                        <div class="card-header">Step 1 &middot; Approve or reject</div>
+                        <div class="card-body">
+                            <form method="post">
+                                <textarea name="remarks" class="form-control mb-3" rows="3" placeholder="Remarks (required for rejection)"></textarea>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-success" th:formaction="@{/officer/withdrawals/{id}/approve(id=${w.id})}"><i class="bi bi-check-lg"></i> Approve</button>
+                                    <button class="btn btn-outline-danger" th:formaction="@{/officer/withdrawals/{id}/reject(id=${w.id})}"><i class="bi bi-x-lg"></i> Reject &amp; refund</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card" th:if="${w.status.name() == 'APPROVED'}">
+                        <div class="card-header">Step 2 &middot; Process payout to bank</div>
+                        <div class="card-body">
+                            <p class="small text-muted">Sends the transfer instruction to the bank gateway (simulated). Failures move to Failure Handling (M8).</p>
+                            <form th:action="@{/officer/withdrawals/{id}/process(id=${w.id})}" method="post"><button class="btn btn-gold w-100"><i class="bi bi-send"></i> Send to bank</button></form>
+                        </div>
+                    </div>
+                    <div class="card" th:if="${w.status.name() == 'FAILED'}">
+                        <div class="card-body">
+                            <p class="mb-2">This payout failed at the bank.</p>
+                            <a class="btn btn-outline-danger" th:href="@{/officer/failures}">Go to Failure Handling</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

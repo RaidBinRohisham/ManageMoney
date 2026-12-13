@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System Modules')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('System Modules', 'Architecture')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3">
+                <div class="card-header">Architecture (Spring MVC)</div>
+                <div class="card-body">
+                    <div class="row text-center g-2 align-items-center">
+                        <div class="col-md"><div class="border rounded p-3"><div class="fw-bold">View</div><div class="small text-muted">Thymeleaf templates<br>Bootstrap 5</div></div></div>
+                        <div class="col-md-auto"><i class="bi bi-arrow-left-right fs-4 text-muted"></i></div>
+                        <div class="col-md"><div class="border rounded p-3"><div class="fw-bold">Controller</div><div class="small text-muted">@Controller per module<br>AuthInterceptor (RBAC + MFA)</div></div></div>
+                        <div class="col-md-auto"><i class="bi bi-arrow-left-right fs-4 text-muted"></i></div>
+                        <div class="col-md"><div class="border rounded p-3"><div class="fw-bold">Service</div><div class="small text-muted">Business rules, fraud engine,<br>OTP, bank gateway simulator</div></div></div>
+                        <div class="col-md-auto"><i class="bi bi-arrow-left-right fs-4 text-muted"></i></div>
+                        <div class="col-md"><div class="border rounded p-3"><div class="fw-bold">Model + Repository</div><div class="small text-muted">JPA entities<br>Spring Data JPA</div></div></div>
+                        <div class="col-md-auto"><i class="bi bi-arrow-left-right fs-4 text-muted"></i></div>
+                        <div class="col-md"><div class="border rounded p-3 bg-light"><div class="fw-bold">Database</div><div class="small text-muted">H2 (MySQL profile ready)</div></div></div>
+                    </div>
+                    <hr>
+                    <div class="small text-muted"><strong>Main data flow:</strong> Customer submits claim (M1) &rarr; fraud check &rarr; officer approves &rarr; Etiqa payout record created (M6) and eMoney wallet credited (M7) &rarr; customer sees balance (M5) &rarr; requests withdrawal with OTP (M3) &rarr; officer verifies and sends to bank (M4) &rarr; failures retried or reversed, every step notified and audit-logged (M8). Login, MFA and role checks guard every page (M2, M7).</div>
+                </div>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M1 &middot; Claim Management</h6><span class="badge text-bg-light border">Kesava</span></div>
+                        <div class="small text-muted mb-2">UC001 Submit Claim, UC002 Approve/Reject Claim, MC001 Fraud Detection</div>
+                        <a class="small me-3" th:if="${me.role.name() == 'CUSTOMER'}" th:href="@{/claims/new}">Submit claim</a>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/claims}">Claim review</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M2 &middot; Authentication &amp; Security</h6><span class="badge text-bg-light border">Kesava</span></div>
+                        <div class="small text-muted mb-2">UC003 Authenticate User (lockout after 3 failures), UC004 Manage User, security event log</div>
+                        <a class="small" th:if="${me.role.name() == 'ADMIN'}" th:href="@{/admin/users}">Manage users</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M3 &middot; Withdrawal</h6><span class="badge text-bg-light border">Raid</span></div>
+                        <div class="small text-muted mb-2">UC005 Manage Bank Account, UC006 Request Withdrawal (OTP), UC007 Track Withdrawal Status, MC002 Unauthorized Withdrawal (OTP + daily limit)</div>
+                        <a class="small" th:if="${me.role.name() == 'CUSTOMER'}" th:href="@{/withdrawals/new}">Withdraw</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M4 &middot; Withdrawal Verification</h6><span class="badge text-bg-light border">Raid</span></div>
+                        <div class="small text-muted mb-2">UC008 Review Withdrawal Request, UC009 Approve/Reject Withdrawal, UC010 Process Payout to Bank</div>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/withdrawals}">Verify withdrawals</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M5 &middot; eMoney Wallet &amp; Transactions</h6><span class="badge text-bg-light border">Ahmed</span></div>
+                        <div class="small text-muted mb-2">UC011 View Wallet Balance, UC012 View Transaction History, UC013 View Transaction Details</div>
+                        <a class="small" th:if="${me.role.name() == 'CUSTOMER'}" th:href="@{/wallet}">My wallet</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M6 &middot; Transaction Reconciliation</h6><span class="badge text-bg-light border">Ahmed</span></div>
+                        <div class="small text-muted mb-2">UC014 Review Payout Records, UC015 Match Transactions, UC016 Manage Discrepancies, reconciliation report</div>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/reconciliation}">Reconciliation</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M7 &middot; User Access &amp; Authentication</h6><span class="badge text-bg-light border">Maha</span></div>
+                        <div class="small text-muted mb-2">Registration, UC017 Credit eMoney Wallet, UC018 MFA Authentication, MC003 Bypass Authentication (interceptor blocks and logs)</div>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/credit}">Credit eMoney</a>
+                    </div></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card module-card h-100"><div class="card-body">
+                        <div class="d-flex justify-content-between"><h6 class="fw-bold">M8 &middot; Failure Handling, Compliance &amp; Monitoring</h6><span class="badge text-bg-light border">Maha</span></div>
+                        <div class="small text-muted mb-2">UC019 Handle Failure/Retry, UC020 Receive Notification, UC021 Audit &amp; Change Logging, MC004 Duplicate Payout</div>
+                        <a class="small me-3" th:href="@{/notifications}">Notifications</a>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/failures}">Failed payouts</a>
+                    </div></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

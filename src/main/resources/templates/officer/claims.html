@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claim Review')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Claim Review', 'M1 · Claim Management')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <ul class="nav nav-pills mb-3">
+                <li class="nav-item"><a class="nav-link" th:classappend="${view != 'all'} ? 'active'" th:href="@{/officer/claims}">Pending review</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${view == 'all'} ? 'active'" th:href="@{/officer/claims(view='all')}">All claims</a></li>
+            </ul>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Claim no.</th><th>Customer</th><th>Type</th><th class="text-end">Amount</th><th>Fraud score</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${claims}">
+                        <td class="mono" th:text="${c.claimNo}"></td>
+                        <td th:text="${c.customer.fullName}"></td>
+                        <td th:text="${#strings.replace(c.claimType, '_', ' ')}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td style="width:140px">
+                            <div class="d-flex align-items-center gap-2"><div class="risk-bar flex-grow-1"><span th:style="'width:' + ${c.fraudScore} + '%;background:' + (${c.fraudScore >= 50} ? '#f04438' : (${c.fraudScore >= 20} ? '#f79009' : '#12b76a'))"></span></div><small th:text="${c.fraudScore}"></small></div>
+                        </td>
+                        <td th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${c.status})}"></span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/officer/claims/{id}(id=${c.id})}">Open</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="8" class="empty">No claims waiting for review.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reconciliation Report')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Reconciliation Report', 'M6 · Reconciliation')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="text-muted" th:text="'Generated ' + ${#temporals.format(report.generatedAt, 'dd MMM yyyy, HH:mm')}"></div>
+                <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="card stat"><div class="label">Total payout value</div><div class="value" th:text="'RM ' + ${#numbers.formatDecimal(report.totalAmount, 1, 'COMMA', 2, 'POINT')}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Matched value</div><div class="value text-success" th:text="'RM ' + ${#numbers.formatDecimal(report.matchedAmount, 1, 'COMMA', 2, 'POINT')}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Open variance</div><div class="value text-danger" th:text="'RM ' + ${#numbers.formatDecimal(report.openVariance, 1, 'COMMA', 2, 'POINT')}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Match rate</div><div class="value" th:text="${report.matchRate} + '%'"></div>
+                    <div class="progress mt-2" style="height:6px"><div class="progress-bar bg-success" th:style="'width:' + ${report.matchRate} + '%'"></div></div></div></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-header">Record status</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Total records</dt><dd th:text="${report.totalRecords}"></dd></div>
+                        <div class="dl-row"><dt>Matched</dt><dd th:text="${report.matched}"></dd></div>
+                        <div class="dl-row"><dt>Unreconciled</dt><dd th:text="${report.unreconciled}"></dd></div>
+                        <div class="dl-row"><dt>Discrepancy</dt><dd th:text="${report.discrepancy}"></dd></div>
+                        <div class="dl-row"><dt>Issues open / resolved</dt><dd th:text="${report.openIssues} + ' / ' + ${report.resolvedIssues}"></dd></div>
+                    </dl></div></div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="card"><div class="card-header">Open discrepancies</div>
+                        <table class="table">
+                            <thead><tr><th>Payout ref.</th><th>Issue</th><th class="text-end">Expected</th><th class="text-end">Actual</th></tr></thead>
+                            <tbody>
+                            <tr th:each="d : ${open}">
+                                <td class="mono" th:text="${d.payoutRecord.payoutRef}"></td>
+                                <td class="small" th:text="${#strings.replace(d.issueType, '_', ' ')}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(d.expectedAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(d.actualAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(open)}"><td colspan="4" class="empty">No open discrepancies.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

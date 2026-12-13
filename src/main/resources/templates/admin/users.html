@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Manage Users', 'M2 · Authentication & Security')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>#</th><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Failed logins</th><th>Last login</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="${u.id}"></td>
+                        <td class="mono" th:text="${u.username}"></td>
+                        <td th:text="${u.fullName}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${u.role})}"></span></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${u.status})}"></span></td>
+                        <td th:text="${u.failedAttempts}"></td>
+                        <td class="small" th:text="${u.lastLogin != null} ? ${#temporals.format(u.lastLogin, 'dd MMM yyyy, HH:mm')} : '-'"></td>
+                        <td class="text-end text-nowrap">
+                            <form class="d-inline" th:if="${u.status.name() == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post"><button class="btn btn-sm btn-warning"><i class="bi bi-unlock"></i> Unlock</button></form>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users/{id}(id=${u.id})}">Manage</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

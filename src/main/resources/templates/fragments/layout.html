@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ManageMoney'">ManageMoney</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.13.2/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<aside th:fragment="sidebar" class="sidebar">
+    <a class="brand" th:href="@{/dashboard}">
+        <span class="brand-mark">M</span>
+        <span><strong>ManageMoney</strong><small>Etiqa eMoney Digital Payout</small></span>
+    </a>
+    <nav class="nav flex-column">
+        <a class="nav-link" th:href="@{/dashboard}" th:classappend="${currentPath == '/dashboard'} ? 'active'"><i class="bi bi-grid"></i> Dashboard</a>
+
+        <th:block th:if="${me.role.name() == 'CUSTOMER'}">
+            <div class="section">eMoney Wallet</div>
+            <a class="nav-link" th:href="@{/wallet}" th:classappend="${currentPath == '/wallet'} ? 'active'"><i class="bi bi-wallet2"></i> My Wallet <span class="mod">M5</span></a>
+            <a class="nav-link" th:href="@{/wallet/transactions}" th:classappend="${#strings.startsWith(currentPath, '/wallet/transactions')} ? 'active'"><i class="bi bi-list-ul"></i> Transactions <span class="mod">M5</span></a>
+            <div class="section">Claims</div>
+            <a class="nav-link" th:href="@{/claims/new}" th:classappend="${currentPath == '/claims/new'} ? 'active'"><i class="bi bi-file-earmark-plus"></i> Submit Claim <span class="mod">M1</span></a>
+            <a class="nav-link" th:href="@{/claims}" th:classappend="${#strings.startsWith(currentPath, '/claims') and currentPath != '/claims/new'} ? 'active'"><i class="bi bi-folder2-open"></i> My Claims <span class="mod">M1</span></a>
+            <div class="section">Withdrawal</div>
+            <a class="nav-link" th:href="@{/bank-accounts}" th:classappend="${#strings.startsWith(currentPath, '/bank-accounts')} ? 'active'"><i class="bi bi-bank"></i> Bank Accounts <span class="mod">M3</span></a>
+            <a class="nav-link" th:href="@{/withdrawals/new}" th:classappend="${currentPath == '/withdrawals/new' or currentPath == '/withdrawals/confirm'} ? 'active'"><i class="bi bi-box-arrow-up-right"></i> Withdraw <span class="mod">M3</span></a>
+            <a class="nav-link" th:href="@{/withdrawals}" th:classappend="${#strings.startsWith(currentPath, '/withdrawals') and currentPath != '/withdrawals/new' and currentPath != '/withdrawals/confirm'} ? 'active'"><i class="bi bi-truck"></i> Track Withdrawals <span class="mod">M3</span></a>
+        </th:block>
+
+        <th:block th:if="${me.role.name() != 'CUSTOMER'}">
+            <div class="section">Claims</div>
+            <a class="nav-link" th:href="@{/officer/claims}" th:classappend="${#strings.startsWith(currentPath, '/officer/claims')} ? 'active'"><i class="bi bi-clipboard-check"></i> Claim Review <span class="mod">M1</span></a>
+            <div class="section">Withdrawal</div>
+            <a class="nav-link" th:href="@{/officer/withdrawals}" th:classappend="${#strings.startsWith(currentPath, '/officer/withdrawals')} ? 'active'"><i class="bi bi-shield-check"></i> Verify Withdrawals <span class="mod">M4</span></a>
+            <div class="section">Finance</div>
+            <a class="nav-link" th:href="@{/officer/reconciliation}" th:classappend="${currentPath == '/officer/reconciliation'} ? 'active'"><i class="bi bi-arrow-left-right"></i> Payout Records <span class="mod">M6</span></a>
+            <a class="nav-link" th:href="@{/officer/reconciliation/discrepancies}" th:classappend="${#strings.startsWith(currentPath, '/officer/reconciliation/discrepancies')} ? 'active'"><i class="bi bi-exclamation-diamond"></i> Discrepancies <span class="mod">M6</span></a>
+            <a class="nav-link" th:href="@{/officer/reconciliation/report}" th:classappend="${currentPath == '/officer/reconciliation/report'} ? 'active'"><i class="bi bi-file-bar-graph"></i> Recon Report <span class="mod">M6</span></a>
+            <a class="nav-link" th:href="@{/officer/credit}" th:classappend="${currentPath == '/officer/credit'} ? 'active'"><i class="bi bi-plus-circle"></i> Credit eMoney <span class="mod">M7</span></a>
+            <div class="section">Monitoring</div>
+            <a class="nav-link" th:href="@{/officer/failures}" th:classappend="${currentPath == '/officer/failures'} ? 'active'"><i class="bi bi-arrow-repeat"></i> Failed Payouts <span class="mod">M8</span></a>
+            <a class="nav-link" th:href="@{/officer/audit}" th:classappend="${currentPath == '/officer/audit'} ? 'active'"><i class="bi bi-journal-text"></i> Audit &amp; Change Log <span class="mod">M8</span></a>
+        </th:block>
+
+        <th:block th:if="${me.role.name() == 'ADMIN'}">
+            <div class="section">Security</div>
+            <a class="nav-link" th:href="@{/admin/users}" th:classappend="${#strings.startsWith(currentPath, '/admin/users')} ? 'active'"><i class="bi bi-people"></i> Manage Users <span class="mod">M2</span></a>
+            <a class="nav-link" th:href="@{/admin/security}" th:classappend="${currentPath == '/admin/security'} ? 'active'"><i class="bi bi-shield-exclamation"></i> Security Events <span class="mod">M2</span></a>
+        </th:block>
+
+        <div class="section">General</div>
+        <a class="nav-link" th:href="@{/notifications}" th:classappend="${currentPath == '/notifications'} ? 'active'"><i class="bi bi-bell"></i> Notifications <span class="mod">M8</span></a>
+        <a class="nav-link" th:href="@{/modules}" th:classappend="${currentPath == '/modules'} ? 'active'"><i class="bi bi-diagram-3"></i> System Modules</a>
+        <a class="nav-link" th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> Log out</a>
+    </nav>
+    <div class="footer">I9 CORE &middot; Special Topic Project</div>
+</aside>
+
+<header th:fragment="topbar(title, module)" class="topbar">
+    <h1 th:text="${title}">Title</h1>
+    <span class="module-tag" th:if="${module != null}" th:text="${module}">M1</span>
+    <div class="right">
+        <a class="bell" th:href="@{/notifications}" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="count" th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span>
+        </a>
+        <div class="user">
+            <div class="avatar" th:text="${#strings.substring(me.fullName, 0, 1)}">A</div>
+            <div class="lh-sm">
+                <div class="fw-semibold" th:text="${me.fullName}">Name</div>
+                <small class="text-muted" th:text="${me.role}">ROLE</small>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div class="alert alert-success d-flex gap-2 align-items-start" th:if="${success}"><i class="bi bi-check-circle-fill"></i><span th:text="${success}"></span></div>
+    <div class="alert alert-danger d-flex gap-2 align-items-start" th:if="${error}"><i class="bi bi-x-octagon-fill"></i><span th:text="${error}"></span></div>
+</div>
+
+<span th:fragment="badge(status)" class="badge-st" th:classappend="'st-' + ${status}" th:text="${#strings.replace(status, '_', ' ')}">STATUS</span>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

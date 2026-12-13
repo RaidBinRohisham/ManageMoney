@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Credit eMoney Wallet')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Credit eMoney Wallet', 'M7 · User Access & Authentication')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="alert alert-danger d-flex gap-2" th:if="${duplicate}"><i class="bi bi-shield-fill-x fs-5"></i><div><strong>Duplicate payout blocked (MC004).</strong><div th:text="${duplicate}"></div><div class="small">The attempt was logged as CRITICAL and officers were notified.</div></div></div>
+                    <div class="card">
+                        <div class="card-header">Manual eMoney credit (UC017)</div>
+                        <div class="card-body">
+                            <form th:action="@{/officer/credit}" method="post">
+                                <div class="mb-3"><label class="form-label">Customer</label>
+                                    <select name="customerId" class="form-select" required><option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.fullName} + ' (' + ${c.username} + ')'"></option></select></div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6"><label class="form-label">Payout reference</label><input type="text" name="payoutRef" class="form-control mono" placeholder="PO-YYMMDD-XXXXXX" required></div>
+                                    <div class="col-md-6"><label class="form-label">Amount (RM)</label><input type="number" name="amount" step="0.01" min="0.01" class="form-control" required></div>
+                                </div>
+                                <div class="mb-3"><label class="form-label">Description</label><input type="text" name="description" class="form-control" placeholder="e.g. Cashback adjustment"></div>
+                                <button class="btn btn-navy">Credit wallet</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card"><div class="card-body small">
+                        <p class="fw-semibold mb-2">How crediting works</p>
+                        <p>Approved claims credit the wallet automatically. This page is for adjustments that come from outside the claim flow.</p>
+                        <p class="mb-0">Every credit carries a payout reference. If the same reference was already credited, the system blocks it to prevent a duplicate payout. Try it with a reference from the Payout Records page.</p>
+                    </div></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

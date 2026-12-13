@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Failed Payouts')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Failed Payouts', 'M8 · Failure Handling & Monitoring')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3">
+                <div class="card-header">Failed bank transfers (UC019)</div>
+                <table class="table">
+                    <thead><tr><th>Reference</th><th>Customer</th><th>Bank</th><th class="text-end">Amount</th><th>Bank response</th><th>Retries</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="w : ${failed}">
+                        <td><a class="mono" th:href="@{/officer/withdrawals/{id}(id=${w.id})}" th:text="${w.refNo}"></a></td>
+                        <td th:text="${w.user.fullName}"></td>
+                        <td><span th:text="${w.bankAccount.bankName}"></span> <span class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(w.bankAccount.accountNo)}"></span></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="small text-danger" th:text="${w.failureReason}"></td>
+                        <td th:text="${w.retryCount} + ' / ' + ${maxRetries}"></td>
+                        <td class="text-end text-nowrap">
+                            <form class="d-inline" th:action="@{/officer/failures/{id}/retry(id=${w.id})}" method="post"><button class="btn btn-sm btn-gold"><i class="bi bi-arrow-repeat"></i> Retry</button></form>
+                            <form class="d-inline" th:action="@{/officer/failures/{id}/reverse(id=${w.id})}" method="post"><button class="btn btn-sm btn-outline-danger">Reverse</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(failed)}"><td colspan="7" class="empty">No failed payouts.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <div class="card-header">Reversed (refunded to wallet)</div>
+                <table class="table">
+                    <thead><tr><th>Reference</th><th>Customer</th><th class="text-end">Amount</th><th>Reason</th></tr></thead>
+                    <tbody>
+                    <tr th:each="w : ${reversed}">
+                        <td class="mono" th:text="${w.refNo}"></td>
+                        <td th:text="${w.user.fullName}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="small" th:text="${w.failureReason}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(reversed)}"><td colspan="4" class="empty">No reversed payouts.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">After 3 failed retries the payout is reversed automatically and the amount is returned to the customer's eMoney wallet.</p>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

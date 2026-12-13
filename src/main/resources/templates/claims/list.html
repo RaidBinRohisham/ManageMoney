@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Claims')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('My Claims', 'M1 · Claim Management')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex justify-content-end mb-3"><a class="btn btn-navy" th:href="@{/claims/new}"><i class="bi bi-plus"></i> Submit new claim</a></div>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Claim no.</th><th>Policy</th><th>Type</th><th class="text-end">Amount</th><th>Submitted</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${claims}">
+                        <td><a class="mono" th:href="@{/claims/{id}(id=${c.id})}" th:text="${c.claimNo}"></a></td>
+                        <td class="mono" th:text="${c.policyNo}"></td>
+                        <td th:text="${#strings.replace(c.claimType, '_', ' ')}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td th:text="${#temporals.format(c.submittedAt, 'dd MMM yyyy')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${c.status.name() == 'FLAGGED' ? 'SUBMITTED' : c.status})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(claims)}"><td colspan="6" class="empty">You have not submitted any claims.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Claims under additional verification are shown as SUBMITTED until an officer completes the review.</p>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

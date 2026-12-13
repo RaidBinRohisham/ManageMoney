@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bank Accounts')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Bank Accounts', 'M3 · Withdrawal')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header">My registered accounts</div>
+                        <table class="table">
+                            <tbody>
+                            <tr th:each="a : ${accounts}">
+                                <td style="width:48px"><div class="icon bg-light rounded p-2 text-center"><i class="bi bi-bank2"></i></div></td>
+                                <td><div class="fw-semibold" th:text="${a.bankName}"></div><div class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(a.accountNo)} + ' · ' + ${a.holderName}"></div></td>
+                                <td><span class="badge text-bg-warning" th:if="${a.primaryAccount}">Primary</span></td>
+                                <td class="text-end text-nowrap">
+                                    <form class="d-inline" th:unless="${a.primaryAccount}" th:action="@{/bank-accounts/{id}/primary(id=${a.id})}" method="post"><button class="btn btn-sm btn-outline-secondary">Set primary</button></form>
+                                    <form class="d-inline" th:action="@{/bank-accounts/{id}/delete(id=${a.id})}" method="post"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(accounts)}"><td class="empty">No bank account yet. Add one to start withdrawing.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-header">Add bank account</div>
+                        <div class="card-body">
+                            <form th:action="@{/bank-accounts}" method="post">
+                                <div class="mb-3"><label class="form-label">Bank</label>
+                                    <select name="bankName" class="form-select" required><option value="">Choose bank...</option><option th:each="b : ${banks}" th:value="${b}" th:text="${b}"></option></select></div>
+                                <div class="mb-3"><label class="form-label">Account number</label><input type="text" name="accountNo" class="form-control mono" placeholder="10 to 16 digits" required></div>
+                                <div class="mb-3"><label class="form-label">Account holder name</label><input type="text" name="holderName" class="form-control" th:value="${me.fullName}" required>
+                                    <div class="form-text">Must match your registered name. Third-party accounts are not allowed.</div></div>
+                                <button class="btn btn-navy w-100">Add account</button>
+                            </form>
+                            <p class="small text-muted mt-3 mb-0">Maximum 3 accounts per customer.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verify Withdrawals')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Verify Withdrawals', 'M4 · Withdrawal Verification')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <ul class="nav nav-pills mb-3">
+                <li class="nav-item"><a class="nav-link" th:classappend="${view != 'all'} ? 'active'" th:href="@{/officer/withdrawals}">Action needed</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${view == 'all'} ? 'active'" th:href="@{/officer/withdrawals(view='all')}">All requests</a></li>
+            </ul>
+            <div class="card">
+                <table class="table table-hover">
+                    <thead><tr><th>Reference</th><th>Customer</th><th>Bank</th><th class="text-end">Amount</th><th>Requested</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="w : ${withdrawals}">
+                        <td class="mono" th:text="${w.refNo}"></td>
+                        <td th:text="${w.user.fullName}"></td>
+                        <td><span th:text="${w.bankAccount.bankName}"></span> <span class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(w.bankAccount.accountNo)}"></span></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${w.status})}"></span></td>
+                        <td><a class="btn btn-sm btn-outline-primary" th:href="@{/officer/withdrawals/{id}(id=${w.id})}" th:text="${w.status.name() == 'PENDING'} ? 'Review' : (${w.status.name() == 'APPROVED'} ? 'Process' : 'View')"></a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(withdrawals)}"><td colspan="7" class="empty">Nothing waiting for verification.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submit Claim')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Submit Claim', 'M1 · Claim Management')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header">Claim details</div>
+                        <div class="card-body">
+                            <form th:action="@{/claims}" method="post">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Policy / certificate number</label>
+                                        <input type="text" name="policyNo" class="form-control mono" placeholder="ETQ12345678" th:value="${form_policyNo}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Payout type</label>
+                                        <select name="claimType" class="form-select" required>
+                                            <option value="">Choose...</option>
+                                            <option th:each="t : ${types}" th:value="${t}" th:text="${#strings.replace(t, '_', ' ')}" th:selected="${form_claimType == t}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Amount (RM)</label>
+                                        <input type="number" name="amount" step="0.01" min="1" class="form-control" th:value="${form_amount}" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Description</label>
+                                        <textarea name="description" rows="4" class="form-control" placeholder="Explain what the claim is for" th:text="${form_description}" required></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Supporting document</label>
+                                        <input type="file" class="form-control" disabled>
+                                        <div class="form-text">Document upload will be enabled in the final phase.</div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 d-flex gap-2">
+                                    <button type="submit" class="btn btn-navy">Submit claim</button>
+                                    <a th:href="@{/claims}" class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card">
+                        <div class="card-header">What happens next</div>
+                        <div class="card-body">
+                            <ul class="timeline">
+                                <li class="current"><span class="dot"></span><div class="fw-semibold">Submitted</div><div class="when">Claim is checked by the fraud detection engine</div></li>
+                                <li><span class="dot"></span><div class="fw-semibold">Officer review</div><div class="when">Claims officer approves or rejects</div></li>
+                                <li><span class="dot"></span><div class="fw-semibold">eMoney credited</div><div class="when">Approved amount goes straight into your wallet</div></li>
+                            </ul>
+                            <div class="small text-muted">Payout types: insurance claim, policy surrender, surplus sharing and cashback.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

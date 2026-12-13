@@ -49,7 +49,7 @@ a:hover { text-decoration: underline; }
 .amount-credit { color: #137a3f; font-weight: 600; }
 .amount-debit { color: #b42318; font-weight: 600; }
 .badge-st { font-size: .72rem; font-weight: 600; padding: .3rem .55rem; border-radius: 999px; }
-.st-SUBMITTED, .st-PENDING, .st-UNRECONCILED { background: #e8effd; color: #1f4fbf; }
+.st-SUBMITTED, .st-UNDER_REVIEW, .st-PENDING, .st-UNRECONCILED { background: #e8effd; color: #1f4fbf; }
 .st-FLAGGED, .st-WARNING, .st-LOCKED { background: #fff1d6; color: #9a5b00; }
 .st-APPROVED { background: #e6f4ff; color: #0b63a8; }
 .st-CREDITED, .st-MATCHED, .st-ACTIVE, .st-RESOLVED, .st-INFO, .st-CREDIT { background: #e3f6ea; color: #137a3f; }

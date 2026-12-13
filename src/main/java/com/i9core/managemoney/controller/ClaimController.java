@@ -37,13 +37,14 @@ public class ClaimController {
                        Model model) {
         List<Claim> claims = claimService.myClaims(user).stream()
                 .filter(claim -> "ALL".equalsIgnoreCase(status)
+                        || ("UNDER_REVIEW".equalsIgnoreCase(status)
+                        && (claim.getStatus() == ClaimStatus.SUBMITTED || claim.getStatus() == ClaimStatus.FLAGGED))
                         || claim.getStatus().name().equalsIgnoreCase(status))
                 .filter(claim -> matchesClaimSearch(claim, search))
                 .toList();
         model.addAttribute("claims", claims);
         model.addAttribute("statusFilter", status.toUpperCase(Locale.ROOT));
         model.addAttribute("search", search);
-        model.addAttribute("claimStatuses", ClaimStatus.values());
         model.addAttribute("totalClaims", claimService.myClaims(user).size());
         model.addAttribute("pendingClaims", claimService.myClaims(user).stream()
                 .filter(claim -> claim.getStatus() == ClaimStatus.SUBMITTED || claim.getStatus() == ClaimStatus.FLAGGED)

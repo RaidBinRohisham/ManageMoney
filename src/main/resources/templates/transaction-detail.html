@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transaction Details')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Transaction Details', 'M5 · eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-outline-secondary" th:href="@{/wallet/transactions}">Back to history</a>
+                <a class="btn btn-outline-secondary" th:href="@{/wallet}">Wallet overview</a>
+            </div>
+            <div class="row justify-content-center mt-2">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-body text-center pt-4">
+                            <i class="bi fs-1" th:classappend="${t.type.name() == 'CREDIT'} ? 'bi-arrow-down-left-circle text-success' : 'bi-arrow-up-right-circle text-danger'"></i>
+                            <div class="display-6 fw-bold" th:classappend="${t.type.name() == 'CREDIT'} ? 'amount-credit' : 'amount-debit'" th:text="(${t.type.name() == 'CREDIT'} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></div>
+                            <div class="text-muted" th:text="${t.description}"></div>
+                        </div>
+                        <div class="card-body">
+                            <dl class="mb-0">
+                                <div class="dl-row"><dt>Transaction ref.</dt><dd class="mono" th:text="${t.refNo}"></dd></div>
+                                <div class="dl-row"><dt>Type</dt><dd><span th:replace="~{fragments/layout :: badge(${t.type})}"></span></dd></div>
+                                <div class="dl-row"><dt>Category</dt><dd th:text="${#strings.replace(t.category, '_', ' ')}"></dd></div>
+                                <div class="dl-row"><dt>Source reference</dt><dd class="mono" th:text="${t.sourceRef}"></dd></div>
+                                <div class="dl-row"><dt>Date &amp; time</dt><dd th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm:ss')}"></dd></div>
+                                <div class="dl-row"><dt>Balance after</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(t.balanceAfter, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                                <div class="dl-row"><dt>Wallet</dt><dd class="mono" th:text="${t.wallet.walletNo}"></dd></div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payout Records')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Payout Records', 'M6 · Reconciliation')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a class="btn btn-outline-secondary" th:href="@{/officer/reconciliation/discrepancies}">View discrepancies</a>
+                <a class="btn btn-outline-secondary" th:href="@{/officer/reconciliation/report}">Reconciliation report</a>
+            </div>
+            <p class="text-muted mb-3">Compare payout records with wallet credits, then review any mismatches.</p>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="card stat"><div class="label">Payout records</div><div class="value" th:text="${report.totalRecords}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Matched</div><div class="value text-success" th:text="${report.matched}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Unreconciled</div><div class="value text-primary" th:text="${report.unreconciled}"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Discrepancy</div><div class="value text-danger" th:text="${report.discrepancy}"></div></div></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+                <ul class="nav nav-pills">
+                    <li class="nav-item"><a class="nav-link" th:classappend="${status == null or status == ''} ? 'active'" th:href="@{/officer/reconciliation}">All</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${status == 'UNRECONCILED'} ? 'active'" th:href="@{/officer/reconciliation(status='UNRECONCILED')}">Unreconciled</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${status == 'MATCHED'} ? 'active'" th:href="@{/officer/reconciliation(status='MATCHED')}">Matched</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${status == 'DISCREPANCY'} ? 'active'" th:href="@{/officer/reconciliation(status='DISCREPANCY')}">Discrepancy</a></li>
+                </ul>
+                <form th:action="@{/officer/reconciliation/run}" method="post"><button class="btn btn-gold"><i class="bi bi-arrow-left-right"></i> Run matching</button></form>
+            </div>
+            <div class="card">
+                <table class="table">
+                    <thead><tr><th>Etiqa payout ref.</th><th>Customer</th><th>Type</th><th class="text-end">Etiqa amount</th><th>Wallet transaction</th><th class="text-end">Wallet amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${records}" th:with="t=${matches.get(r.id)}">
+                        <td class="mono" th:text="${r.payoutRef}"></td>
+                        <td th:text="${r.customer.fullName}"></td>
+                        <td class="small" th:text="${#strings.replace(r.payoutType, '_', ' ')}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(r.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="mono small" th:text="${t != null} ? ${t.refNo} : 'Not found'" th:classappend="${t == null} ? 'text-danger'"></td>
+                        <td class="text-end" th:classappend="${t != null and t.amount.compareTo(r.amount) != 0} ? 'text-danger fw-bold'" th:text="${t != null} ? ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')} : '-'"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${r.reconStatus})}"></span></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(records)}"><td colspan="7" class="empty">No payout records.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Matching compares each Etiqa payout record with the eMoney wallet credit that carries the same reference and checks the amount.</p>
+
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,5 +1,7 @@
 package com.i9core.managemoney.model;
 
+import java.util.List;
+import java.util.ArrayList;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -22,6 +24,12 @@ public class Notification {
     private boolean readFlag;
 
     private LocalDateTime createdAt;
+
+    private String category;
+
+    @OneToMany(mappedBy = "notification", cascade = CascadeType.REMOVE)
+    @OrderBy("channel")
+    private List<NotificationDelivery> deliveries = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -69,5 +77,21 @@ public class Notification {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public List<NotificationDelivery> getDeliveries() {
+        return deliveries;
+    }
+
+    public void setDeliveries(List<NotificationDelivery> deliveries) {
+        this.deliveries = deliveries;
     }
 }

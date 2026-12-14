@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Top-up History')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Top-up History', 'M7 · Credit eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3"><div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/topup}" method="get">
+                    <div class="col-md-3"><label class="form-label small">Status</label>
+                        <select name="status" class="form-select"><option value="">All</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.replace(s, '_', ' ')}" th:selected="${status == s.name()}"></option></select></div>
+                    <div class="col-md-3"><label class="form-label small">From</label><input type="date" name="from" class="form-control" th:value="${from}"></div>
+                    <div class="col-md-3"><label class="form-label small">To</label><input type="date" name="to" class="form-control" th:value="${to}"></div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-navy">Filter</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/topup}">Clear</a>
+                        <a class="btn btn-outline-success" th:href="@{/topup/export.csv(status=${status}, from=${from}, to=${to})}" title="Export CSV"><i class="bi bi-filetype-csv"></i></a>
+                    </div>
+                </form>
+            </div></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="card stat"><div class="label">Top-ups</div><div class="value" th:text="${summary.count()}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Total added to wallet</div><div class="value text-success" th:text="'RM ' + ${#numbers.formatDecimal(summary.totalCredited(), 1, 'COMMA', 2, 'POINT')}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Waiting for retry</div><div class="value" th:text="${summary.failed()}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Permanently failed</div><div class="value text-danger" th:text="${summary.permanentlyFailed()}">0</div></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span th:text="${#temporals.format(from, 'dd MMM yyyy')} + ' to ' + ${#temporals.format(to, 'dd MMM yyyy')}"></span>
+                    <a class="btn btn-sm btn-navy" th:href="@{/topup/new}"><i class="bi bi-plus-circle"></i> New top-up</a>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Reference</th><th>Requested</th><th>From bank</th><th class="text-end">Amount</th><th>Status</th><th>Retries</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${topups}">
+                        <td class="mono" th:text="${t.refNo}"></td>
+                        <td class="small text-nowrap" th:text="${#temporals.format(t.requestedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td><span th:text="${t.bankAccount.bankName}"></span> <span class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(t.bankAccount.accountNo)}"></span></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${t.status})}"></span></td>
+                        <td class="small" th:text="${t.retryCount} + ' / ' + ${maxRetries}"></td>
+                        <td class="text-end"><a class="small" th:href="@{/topup/{id}(id=${t.id})}">Details</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(topups)}"><td colspan="7" class="empty">No top-ups in this period.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

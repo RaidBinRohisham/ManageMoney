@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notification Preferences')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Notification Preferences', 'M8 · Notifications')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <form class="card" th:action="@{/notifications/preferences}" method="post">
+                        <div class="card-header d-flex justify-content-between">
+                            <span>How should we reach you, <span th:text="${me.fullName}">name</span>?</span>
+                            <span class="small text-muted" th:text="${saved} ? 'Saved ' + ${#temporals.format(pref.updatedAt, 'dd MMM yyyy, HH:mm')} : 'Using default settings'"></span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="fw-bold">Channels</h6>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" checked disabled>
+                                <label class="form-check-label">In-app inbox <span class="small text-muted">(always on, kept as a record)</span></label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" name="emailEnabled" value="true" id="email" th:checked="${pref.emailEnabled}">
+                                <label class="form-check-label" for="email">E-mail to <span class="mono" th:text="${me.email != null ? me.email : 'no e-mail on file'}"></span></label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" name="smsEnabled" value="true" id="sms" th:checked="${pref.smsEnabled}">
+                                <label class="form-check-label" for="sms">SMS to <span class="mono" th:text="${me.phone != null ? me.phone : 'no number on file'}"></span></label>
+                            </div>
+                            <h6 class="fw-bold">Send e-mail / SMS for</h6>
+                            <div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="claimAlerts" value="true" id="c1" th:checked="${pref.claimAlerts}"><label class="form-check-label" for="c1">Claim updates (submitted, approved, rejected)</label></div>
+                            <div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="walletAlerts" value="true" id="c2" th:checked="${pref.walletAlerts}"><label class="form-check-label" for="c2">Wallet credits and refunds</label></div>
+                            <div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="withdrawalAlerts" value="true" id="c3" th:checked="${pref.withdrawalAlerts}"><label class="form-check-label" for="c3">Withdrawals and payouts</label></div>
+                            <div class="form-check mb-3"><input class="form-check-input" type="checkbox" checked disabled><label class="form-check-label">Security alerts <span class="small text-muted">(always sent)</span></label></div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-navy">Save preferences</button>
+                            </div>
+                        </div>
+                    </form>
+                    <form class="mt-2" th:if="${saved}" th:action="@{/notifications/preferences/reset}" method="post" onsubmit="return confirm('Reset to default settings?')">
+                        <button class="btn btn-link text-danger p-0 small">Reset to default</button>
+                    </form>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card"><div class="card-body small">
+                        <p class="fw-semibold mb-2">How delivery works (UC020)</p>
+                        <p>Every notification is saved in your in-app inbox. E-mail and SMS are sent on top of that if you turn them on.</p>
+                        <p>If a delivery fails, the system retries it automatically up to 3 times, then logs the delivery failure for the compliance team.</p>
+                        <p class="mb-0 text-muted">Demo gateway: SMS to numbers ending in 3 fails on the first try and succeeds on retry. E-mail to addresses ending in <span class="mono">.invalid</span> always fails.</p>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

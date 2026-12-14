@@ -1,5 +1,6 @@
 package com.i9core.managemoney.repository;
 
+import com.i9core.managemoney.model.AccountStatus;
 import com.i9core.managemoney.model.Role;
 import com.i9core.managemoney.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,4 +13,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
     List<User> findByRole(Role role);
     List<User> findAllByOrderByIdAsc();
+    long countByStatus(AccountStatus status);
 }

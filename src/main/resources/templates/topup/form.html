@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Top Up Wallet')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Top Up Wallet', 'M7 · Credit eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <div class="card">
+                        <div class="card-header">Credit eMoney wallet from your bank (UC017)</div>
+                        <div class="card-body">
+                            <div th:if="${#lists.isEmpty(accounts)}" class="alert alert-info mb-0">You need a registered bank account first. <a th:href="@{/bank-accounts}">Add bank account</a></div>
+                            <form th:action="@{/topup/request}" method="post" th:unless="${#lists.isEmpty(accounts)}">
+                                <label class="form-label">Amount (RM)</label>
+                                <input type="number" name="amount" step="0.01" th:min="${minAmount}" th:max="${remaining}" class="form-control form-control-lg mb-3" placeholder="0.00" required>
+                                <label class="form-label">Funding source (bank account)</label>
+                                <div class="mb-3">
+                                    <label class="border rounded p-3 d-flex align-items-center gap-3 mb-2" th:each="a : ${accounts}" style="cursor:pointer">
+                                        <input class="form-check-input mt-0" type="radio" name="bankAccountId" th:value="${a.id}" th:checked="${a.primaryAccount}" required>
+                                        <span><span class="fw-semibold" th:text="${a.bankName}"></span> <span class="mono text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(a.accountNo)}"></span></span>
+                                        <span class="badge text-bg-warning ms-auto" th:if="${a.primaryAccount}">Primary</span>
+                                    </label>
+                                </div>
+                                <button class="btn btn-navy btn-lg w-100">Continue <i class="bi bi-arrow-right"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card balance-card p-4 mb-3">
+                        <div class="muted small">Current eMoney balance</div>
+                        <div class="amount">RM <span th:text="${#numbers.formatDecimal(wallet.balance, 1, 'COMMA', 2, 'POINT')}"></span></div>
+                        <div class="muted small mono" th:text="${wallet.walletNo}"></div>
+                    </div>
+                    <div class="card mb-3"><div class="card-body small">
+                        <div class="dl-row"><dt>Minimum</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(minAmount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                        <div class="dl-row"><dt>Daily top-up limit</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(dailyLimit, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                        <div class="dl-row"><dt>Remaining today</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(remaining, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                        <div class="dl-row"><dt>Security</dt><dd>OTP required for every top-up</dd></div>
+                    </div></div>
+                    <div class="card"><div class="card-body small text-muted">
+                        <p class="fw-semibold text-body mb-2">Demo bank rules</p>
+                        <p class="mb-1">Account ending in <span class="mono">0</span>: bank timeout once, succeeds on retry.</p>
+                        <p class="mb-1">Ending in <span class="mono">00</span>: insufficient funds every time, permanently failed after 3 retries.</p>
+                        <p class="mb-0">Ending in <span class="mono">99</span>: account closed, permanently failed at once (no retry).</p>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -146,3 +146,24 @@ a:hover { text-decoration: underline; }
     .filter-bar .btn { flex: 1; }
     .table { min-width: 760px; }
 }
+
+/* M7 / M8 additions (Maha) */
+.st-SUCCESS, .st-SENT, .st-RELEASED, .st-IN_APP { background: #e3f6ea; color: #137a3f; }
+.st-PASSWORD_FAILED, .st-MFA_FAILED, .st-GAVE_UP, .st-BLOCKED { background: #fde8e7; color: #b42318; }
+.st-FORCED_LOGOUT, .st-IN_REVIEW, .st-PENDING_VERIFICATION { background: #fff1d6; color: #9a5b00; }
+.st-EMAIL, .st-SMS { background: #eef1f6; color: #3c4760; }
+.chg { font-family: var(--bs-font-monospace); font-size: .75rem; }
+.chg .old { color: #b42318; text-decoration: line-through; }
+.chg .new { color: #137a3f; }
+@media print { .sidebar, .topbar, .no-print { display: none !important; } }
+
+/* M7 UC017 top-up, account security and M8 monitoring dashboard (Maha) */
+.st-SUCCESSFUL { background: #e3f6ea; color: #137a3f; }
+.st-PERMANENTLY_FAILED { background: #fde8e7; color: #b42318; }
+.st-CANCELLED { background: #eef1f6; color: #3c4760; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; }
+.hbar-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; font-size: .75rem; }
+.hbar-date { width: 3.6rem; color: var(--mm-muted); flex-shrink: 0; }
+.hbar { flex: 1; display: flex; height: 12px; background: #f2f4f7; border-radius: 4px; overflow: hidden; }
+.hbar span { display: block; height: 100%; }
+.hbar-total { width: 1.8rem; text-align: right; font-weight: 600; flex-shrink: 0; }

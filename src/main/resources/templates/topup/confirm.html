@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Confirm Top-up')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Confirm Top-up', 'M7 · Credit eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header"><i class="bi bi-shield-lock"></i> Confirm credit request with OTP</div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="text-muted small">You are adding</div>
+                                <div class="display-6 fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')}"></div>
+                                <div class="text-muted">to your eMoney wallet from <span th:text="${account.bankName}"></span> <span class="mono" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(account.accountNo)}"></span></div>
+                            </div>
+                            <div class="otp-sim mb-3" th:if="${simulatedOtp}">
+                                <div><i class="bi bi-phone"></i> Simulated SMS (demo only)</div>
+                                <div class="code" th:text="${simulatedOtp}">000000</div>
+                            </div>
+                            <form th:action="@{/topup/confirm}" method="post">
+                                <input type="text" name="otp" maxlength="6" inputmode="numeric" class="form-control form-control-lg otp-input mb-3" placeholder="------" required autofocus>
+                                <button class="btn btn-navy btn-lg w-100">Confirm top-up</button>
+                            </form>
+                            <form th:action="@{/topup/abort}" method="post" class="text-center mt-2"><button class="btn btn-link">Cancel</button></form>
+                            <p class="small text-muted mb-0">3 wrong OTP attempts cancel this request. The amount is debited from your bank account only after you confirm.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

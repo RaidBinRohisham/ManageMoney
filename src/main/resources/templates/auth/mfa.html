@@ -36,7 +36,8 @@
                 <form th:action="@{/mfa/resend}" method="post"><button class="btn btn-link p-0" type="submit">Resend code</button></form>
                 <a th:href="@{/logout}">Cancel</a>
             </div>
-            <p class="small text-muted mt-4">OTP expires in 5 minutes. Pages cannot be opened until this step is complete.</p>
+            <p class="small text-muted mt-4">OTP expires in 5 minutes. Pages cannot be opened until this step is complete.
+                <span th:if="${mfaAttemptsLeft != null}">You have <strong th:text="${mfaAttemptsLeft}">3</strong> attempt(s) left before the account is locked.</span></p>
         </div>
     </div>
 </div>

@@ -10,6 +10,7 @@
             <div th:replace="~{fragments/layout :: alerts}"></div>
             <div class="row g-3">
                 <div class="col-lg-7">
+                    <div class="alert alert-warning d-flex gap-2" th:if="${heldMsg}"><i class="bi bi-hourglass-split fs-5"></i><div><strong>Held for verification (MC004).</strong><div th:text="${heldMsg}"></div></div></div>
                     <div class="alert alert-danger d-flex gap-2" th:if="${duplicate}"><i class="bi bi-shield-fill-x fs-5"></i><div><strong>Duplicate payout blocked (MC004).</strong><div th:text="${duplicate}"></div><div class="small">The attempt was logged as CRITICAL and officers were notified.</div></div></div>
                     <div class="card">
                         <div class="card-header">Manual eMoney credit (UC017)</div>
@@ -31,9 +32,51 @@
                     <div class="card"><div class="card-body small">
                         <p class="fw-semibold mb-2">How crediting works</p>
                         <p>Approved claims credit the wallet automatically. This page is for adjustments that come from outside the claim flow.</p>
-                        <p class="mb-0">Every credit carries a payout reference. If the same reference was already credited, the system blocks it to prevent a duplicate payout. Try it with a reference from the Payout Records page.</p>
+                        <p>Every credit carries a payout reference. If the same reference was already credited, the system blocks it at once (confirmed duplicate). Try it with a reference from the Payout Records page.</p>
+                        <p class="mb-0">If the same <strong>amount</strong> was credited to the same customer in the last <span th:text="${windowDays}">7</span> days under a <strong>different</strong> reference, the credit is held as a potential duplicate. A different officer must check the transaction history and release or block it.</p>
                     </div></div>
                 </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between"><span>Potential duplicates waiting for verification (MC004)</span><span class="badge text-bg-warning" th:text="${#lists.size(held)}">0</span></div>
+                <table class="table">
+                    <thead><tr><th>Payout ref.</th><th>Customer</th><th class="text-end">Amount</th><th>Looks like</th><th>Requested by</th><th style="width:34%">Verify transaction history</th></tr></thead>
+                    <tbody>
+                    <tr th:each="h : ${held}">
+                        <td class="mono" th:text="${h.payoutRef}"></td>
+                        <td th:text="${h.customer.fullName}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(h.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td class="small"><span class="mono" th:text="${h.matchedSourceRef}"></span><div class="text-muted" th:text="${h.matchedTxnRef} + ', ' + ${#temporals.format(h.matchedTxnAt, 'dd MMM HH:mm')}"></div></td>
+                        <td class="small" th:text="${h.requestedBy} + ', ' + ${#temporals.format(h.requestedAt, 'dd MMM HH:mm')}"></td>
+                        <td>
+                            <div th:if="${h.requestedBy == me.username}" class="small text-muted">Waiting for another officer (four-eyes rule).</div>
+                            <form th:unless="${h.requestedBy == me.username}" method="post" class="d-flex gap-1">
+                                <input type="text" name="remarks" class="form-control form-control-sm" placeholder="What did you check?" required>
+                                <button class="btn btn-sm btn-outline-success" th:formaction="@{/officer/credit/held/{id}/release(id=${h.id})}">Release</button>
+                                <button class="btn btn-sm btn-outline-danger" th:formaction="@{/officer/credit/held/{id}/block(id=${h.id})}">Block</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(held)}"><td colspan="6" class="empty">Nothing waiting for verification.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card mt-3" th:unless="${#lists.isEmpty(verified)}">
+                <div class="card-header">Recently verified</div>
+                <table class="table table-sm">
+                    <thead><tr><th>Payout ref.</th><th>Customer</th><th class="text-end">Amount</th><th>Decision</th><th>Verified by</th><th>Remarks</th></tr></thead>
+                    <tbody>
+                    <tr th:each="h : ${verified}">
+                        <td class="mono" th:text="${h.payoutRef}"></td>
+                        <td th:text="${h.customer.fullName}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(h.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${h.status})}"></span></td>
+                        <td class="small" th:text="${h.verifiedBy}"></td>
+                        <td class="small" th:text="${h.verifierRemarks}"></td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
 
         </div>

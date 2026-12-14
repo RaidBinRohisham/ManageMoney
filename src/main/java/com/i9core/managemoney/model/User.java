@@ -36,6 +36,9 @@ public class User {
 
     private LocalDateTime lastLogin;
 
+    /** M7: raised to sign out every other session (password change, "sign out other sessions"). */
+    private int sessionVersion;
+
     public Long getId() {
         return id;
     }
@@ -122,5 +125,13 @@ public class User {
 
     public void setLastLogin(LocalDateTime lastLogin) {
         this.lastLogin = lastLogin;
+    }
+
+    public int getSessionVersion() {
+        return sessionVersion;
+    }
+
+    public void setSessionVersion(int sessionVersion) {
+        this.sessionVersion = sessionVersion;
     }
 }

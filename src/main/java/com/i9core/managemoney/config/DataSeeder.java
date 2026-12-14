@@ -16,6 +16,10 @@ import com.i9core.managemoney.repository.WithdrawalRequestRepository;
 import com.i9core.managemoney.service.AuthService;
 import com.i9core.managemoney.service.BankAccountService;
 import com.i9core.managemoney.service.BusinessException;
+import com.i9core.managemoney.service.DuplicatePayoutService;
+import com.i9core.managemoney.service.FailureHandlingService;
+import com.i9core.managemoney.service.NotificationService;
+import com.i9core.managemoney.service.TopUpService;
 import com.i9core.managemoney.service.ClaimService;
 import com.i9core.managemoney.service.UserAccessService;
 import com.i9core.managemoney.service.WalletCreditService;
@@ -46,12 +50,22 @@ public class DataSeeder implements CommandLineRunner {
     private final WalletCreditService walletCreditService;
     private final WalletTransactionRepository transactionRepository;
     private final PayoutRecordRepository payoutRecordRepository;
+    private final NotificationService notificationService;
+    private final FailureHandlingService failureHandlingService;
+    private final DuplicatePayoutService duplicatePayoutService;
+    private final TopUpService topUpService;
 
     public DataSeeder(UserRepository userRepository, UserAccessService userAccessService, AuthService authService,
                       ClaimService claimService, ClaimRepository claimRepository, BankAccountService bankAccountService,
                       WithdrawalService withdrawalService, WithdrawalVerificationService verificationService,
                       WithdrawalRequestRepository withdrawalRepository, WalletCreditService walletCreditService,
-                      WalletTransactionRepository transactionRepository, PayoutRecordRepository payoutRecordRepository) {
+                      WalletTransactionRepository transactionRepository, PayoutRecordRepository payoutRecordRepository,
+                      NotificationService notificationService, FailureHandlingService failureHandlingService,
+                      DuplicatePayoutService duplicatePayoutService, TopUpService topUpService) {
+        this.topUpService = topUpService;
+        this.notificationService = notificationService;
+        this.failureHandlingService = failureHandlingService;
+        this.duplicatePayoutService = duplicatePayoutService;
         this.userRepository = userRepository;
         this.userAccessService = userAccessService;
         this.authService = authService;
@@ -72,11 +86,15 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
         userAccessService.createUser("admin", "Admin@123", "Nur Aisyah Kamal", "admin@etiqa-demo.my", "0123000001", Role.ADMIN);
+        // M8 UC021: second administrator acting as the compliance auditor (nobody may review their own action)
+        userAccessService.createUser("auditor", "Auditor@123", "Rosli Hamzah", "rosli@etiqa-demo.my", "0123000004", Role.ADMIN);
         User officer = userAccessService.createUser("officer", "Officer@123", "Farid Hakimi", "farid@etiqa-demo.my", "0123000002", Role.OFFICER);
         userAccessService.createUser("officer2", "Officer@123", "Lim Mei Ling", "meiling@etiqa-demo.my", "0123000003", Role.OFFICER);
         User ali = customer("ali", "Ali bin Ahmad", "ali@mail.com", "0191234567");
         User siti = customer("siti", "Siti Nurhaliza binti Omar", "siti@mail.com", "0179876543");
         customer("chong", "Chong Wei Ming", "chong@mail.com", "0162223333");
+        // M8 UC020: Siti gets SMS too. Her number ends in 3, so the first SMS fails and the retry succeeds.
+        notificationService.savePreferences(siti, true, true, true, true, true);
 
         Claim c1 = claimService.submit(ali, "ETQ20250011", ClaimType.CLAIM, new BigDecimal("3200.00"), "Hospitalisation claim for dengue treatment at Hospital Sultanah Aminah.");
         Claim c2 = claimService.submit(ali, "ETQ20250012", ClaimType.CASHBACK, new BigDecimal("150.00"), "No-claim cashback for motor policy renewal 2026.");
@@ -109,11 +127,29 @@ public class DataSeeder implements CommandLineRunner {
         withdrawalService.submit(ali, aliMaybank.getId(), new BigDecimal("250.00"));
         shiftWithdrawal(w1, 4);
 
+        // M8 UC019: a payout to an account ending in 00 always fails. Retried 3 times, then escalated.
+        WithdrawalRequest w5 = withdrawalService.submit(siti, sitiPublic.getId(), new BigDecimal("150.00"));
+        verificationService.approve(w5.getId(), officer, "Verified");
+        verificationService.processPayout(w5.getId(), officer);
+        for (int i = 0; i < FailureHandlingService.MAX_RETRIES; i++) {
+            failureHandlingService.retry(w5.getId(), "SCHEDULER");
+        }
+
         PayoutRecord missing = payoutRecord("PO-251201-700001", ali, ClaimType.CASHBACK, "450.00", 3);
         PayoutRecord mismatch = payoutRecord("PO-251203-700002", siti, ClaimType.SURPLUS_SHARING, "1500.00", 2);
         walletCreditService.credit(siti, new BigDecimal("1050.00"), "CLAIM_PAYOUT", "Surplus sharing payout (batch file)",
                 mismatch.getPayoutRef(), "BATCH_JOB");
         log.info("Seeded {} with missing credit and {} with amount mismatch", missing.getPayoutRef(), mismatch.getPayoutRef());
+
+        // M8 MC004: same amount as Siti's RM 1,050 batch credit above, different reference -> held for a second officer.
+        BigDecimal surplus = new BigDecimal("1050.00");
+        duplicatePayoutService.findPotentialDuplicate(siti, surplus, "PO-ADJ-001050").ifPresent(match ->
+                duplicatePayoutService.hold(siti, surplus, "PO-ADJ-001050", "Surplus sharing adjustment (manual)", match, officer));
+
+        // M7 UC017: Ali tops up from Maybank (succeeds). Siti tops up from the Public Bank account ending in 00,
+        // which has insufficient funds, so it stays FAILED for the scheduler / "Run scheduler now" demo.
+        seedTopUp(ali, aliMaybank, "200.00");
+        seedTopUp(siti, sitiPublic, "120.00");
 
         for (int i = 0; i < 3; i++) {
             try {
@@ -122,6 +158,14 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
         log.info("Demo data ready. Login: admin/Admin@123, officer/Officer@123, ali/Customer@123, siti/Customer@123");
+    }
+
+    private void seedTopUp(User user, BankAccount account, String amount) {
+        try {
+            topUpService.submit(user, account.getId(), new BigDecimal(amount));
+        } catch (BusinessException e) {
+            log.warn("Demo top-up for {} skipped: {}", user.getUsername(), e.getMessage());
+        }
     }
 
     private User customer(String username, String name, String email, String phone) {

@@ -8,6 +8,13 @@
         <header th:replace="~{fragments/layout :: topbar('Failed Payouts', 'M8 · Failure Handling & Monitoring')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <div class="small text-muted"><i class="bi bi-clock-history"></i> The scheduler retries failed payouts and failed wallet top-ups automatically every 2 minutes (max <span th:text="${maxRetries}">3</span>). After that a payout is escalated to a finance officer. <a th:href="@{/officer/topups(status='FAILED')}">Failed top-ups</a></div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/officer/escalations}"><i class="bi bi-flag"></i> Escalations <span class="badge text-bg-danger" th:if="${activeCases > 0}" th:text="${activeCases}">0</span></a>
+                    <form th:action="@{/officer/failures/run-scheduler}" method="post"><button class="btn btn-navy btn-sm"><i class="bi bi-play-circle"></i> Run scheduler now</button></form>
+                </div>
+            </div>
             <div class="card mb-3">
                 <div class="card-header">Failed bank transfers (UC019)</div>
                 <table class="table">
@@ -19,10 +26,17 @@
                         <td><span th:text="${w.bankAccount.bankName}"></span> <span class="mono small text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(w.bankAccount.accountNo)}"></span></td>
                         <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}"></td>
                         <td class="small text-danger" th:text="${w.failureReason}"></td>
-                        <td th:text="${w.retryCount} + ' / ' + ${maxRetries}"></td>
+                        <td>
+                            <span th:text="${w.retryCount} + ' / ' + ${maxRetries}"></span>
+                            <div th:if="${#sets.contains(escalatedIds, w.id)}"><span class="badge-st st-OPEN">ESCALATED</span></div>
+                        </td>
                         <td class="text-end text-nowrap">
-                            <form class="d-inline" th:action="@{/officer/failures/{id}/retry(id=${w.id})}" method="post"><button class="btn btn-sm btn-gold"><i class="bi bi-arrow-repeat"></i> Retry</button></form>
-                            <form class="d-inline" th:action="@{/officer/failures/{id}/reverse(id=${w.id})}" method="post"><button class="btn btn-sm btn-outline-danger">Reverse</button></form>
+                            <th:block th:unless="${#sets.contains(escalatedIds, w.id)}">
+                                <form class="d-inline" th:if="${w.retryCount lt maxRetries}" th:action="@{/officer/failures/{id}/retry(id=${w.id})}" method="post"><button class="btn btn-sm btn-gold"><i class="bi bi-arrow-repeat"></i> Retry</button></form>
+                                <form class="d-inline" th:action="@{/officer/failures/{id}/escalate(id=${w.id})}" method="post"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-flag"></i> Escalate</button></form>
+                            </th:block>
+                            <a th:if="${#sets.contains(escalatedIds, w.id)}" class="btn btn-sm btn-outline-secondary" th:href="@{/officer/escalations}">Open case</a>
+                            <form class="d-inline" th:action="@{/officer/failures/{id}/reverse(id=${w.id})}" method="post" onsubmit="return confirm('Reverse this payout and refund the customer wallet?')"><button class="btn btn-sm btn-outline-danger">Reverse</button></form>
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(failed)}"><td colspan="7" class="empty">No failed payouts.</td></tr>
@@ -44,7 +58,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="small text-muted mt-2">After 3 failed retries the payout is reversed automatically and the amount is returned to the customer's eMoney wallet.</p>
+            <p class="small text-muted mt-2">Retry rules (bank simulator): account numbers ending in 0 fail once with a timeout and succeed on retry. Account numbers ending in 00 always fail, so they end up escalated. A reversal returns the amount to the customer's eMoney wallet.</p>
 
         </div>
     </main>

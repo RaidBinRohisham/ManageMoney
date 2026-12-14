@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Escalated Failures')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Escalated Failures', 'M8 · Failure Handling & Monitoring')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="d-flex gap-2 mb-3">
+                <a class="btn btn-sm" th:each="s : ${ {'ACTIVE','OPEN','IN_REVIEW','RESOLVED','ALL'} }"
+                   th:classappend="${status == s} ? 'btn-navy' : 'btn-outline-secondary'"
+                   th:href="@{/officer/escalations(status=${s})}" th:text="${#strings.replace(s, '_', ' ')}">ACTIVE</a>
+            </div>
+            <div class="card">
+                <div class="card-header">Escalation cases (UC019: review failed transaction)</div>
+                <table class="table">
+                    <thead><tr><th>Case</th><th>Withdrawal</th><th>Customer</th><th class="text-end">Amount</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Escalated</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cases}">
+                        <td><a class="mono" th:href="@{/officer/escalations/{id}(id=${c.id})}" th:text="${c.caseNo}"></a></td>
+                        <td class="mono small" th:text="${c.withdrawal.refNo}"></td>
+                        <td th:text="${c.withdrawal.user.fullName}"></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(c.withdrawal.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${c.priority})}"></span></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${c.status})}"></span></td>
+                        <td class="small" th:text="${c.assignedTo != null ? c.assignedTo : '-'}"></td>
+                        <td class="small text-nowrap" th:text="${#temporals.format(c.escalatedAt, 'dd MMM, HH:mm')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(cases)}"><td colspan="8" class="empty">No cases.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

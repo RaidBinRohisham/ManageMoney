@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Escalation Case')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Escalation ' + ${c.caseNo}, 'M8 · Failure Handling & Monitoring')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <a class="small d-inline-block mb-3" th:href="@{/officer/escalations}"><i class="bi bi-arrow-left"></i> All cases</a>
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="card mb-3"><div class="card-header">Case</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Case no.</dt><dd class="mono" th:text="${c.caseNo}"></dd></div>
+                        <div class="dl-row"><dt>Status</dt><dd><span th:replace="~{fragments/layout :: badge(${c.status})}"></span></dd></div>
+                        <div class="dl-row"><dt>Priority</dt><dd><span th:replace="~{fragments/layout :: badge(${c.priority})}"></span></dd></div>
+                        <div class="dl-row"><dt>Reason</dt><dd class="small" th:text="${c.reason}"></dd></div>
+                        <div class="dl-row"><dt>Escalated by</dt><dd th:text="${c.escalatedBy} + ', ' + ${#temporals.format(c.escalatedAt, 'dd MMM yyyy HH:mm')}"></dd></div>
+                        <div class="dl-row"><dt>Assigned to</dt><dd th:text="${c.assignedTo != null ? c.assignedTo : 'Nobody yet'}"></dd></div>
+                        <div class="dl-row" th:if="${c.resolution != null}"><dt>Resolution</dt><dd th:text="${c.resolution} + ' (' + ${c.resolvedBy} + ')'"></dd></div>
+                    </dl></div></div>
+                    <div class="card"><div class="card-header">Failed withdrawal</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Reference</dt><dd><a class="mono" th:href="@{/officer/withdrawals/{id}(id=${c.withdrawal.id})}" th:text="${c.withdrawal.refNo}"></a></dd></div>
+                        <div class="dl-row"><dt>Customer</dt><dd th:text="${c.withdrawal.user.fullName}"></dd></div>
+                        <div class="dl-row"><dt>Amount</dt><dd th:text="'RM ' + ${#numbers.formatDecimal(c.withdrawal.amount, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+                        <div class="dl-row"><dt>Bank</dt><dd><span th:text="${c.withdrawal.bankAccount.bankName}"></span> <span class="mono small" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(c.withdrawal.bankAccount.accountNo)}"></span></dd></div>
+                        <div class="dl-row"><dt>Status</dt><dd><span th:replace="~{fragments/layout :: badge(${c.withdrawal.status})}"></span></dd></div>
+                        <div class="dl-row"><dt>Attempts</dt><dd th:text="${c.withdrawal.retryCount} + ' retries (auto limit ' + ${maxRetries} + ')'"></dd></div>
+                        <div class="dl-row"><dt>Bank response</dt><dd class="small text-danger" th:text="${c.withdrawal.failureReason}"></dd></div>
+                    </dl></div></div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card mb-3" th:if="${c.status.name() != 'RESOLVED'}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Approve manual resolution</span>
+                            <form th:if="${c.assignedTo == null or c.assignedTo != me.username}" th:action="@{/officer/escalations/{id}/take(id=${c.id})}" method="post"><button class="btn btn-sm btn-outline-secondary">Take this case</button></form>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/officer/escalations/{id}/resolve(id=${c.id})}" method="post">
+                                <div class="mb-2"><label class="form-label">Resolution note</label><textarea name="note" rows="2" class="form-control" placeholder="e.g. Customer confirmed the account was closed" required></textarea></div>
+                                <div class="d-flex gap-2">
+                                    <button name="action" value="RETRY" class="btn btn-gold"><i class="bi bi-arrow-repeat"></i> Retry bank transfer once more</button>
+                                    <button name="action" value="REVERSE" class="btn btn-outline-danger" onclick="return confirm('Reverse and refund to the customer wallet?')"><i class="bi bi-arrow-counterclockwise"></i> Reverse and refund</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card mb-3" th:if="${c.status.name() != 'RESOLVED'}">
+                        <div class="card-header">Update case</div>
+                        <div class="card-body">
+                            <form class="row g-2 align-items-end" th:action="@{/officer/escalations/{id}/update(id=${c.id})}" method="post">
+                                <div class="col-md-8"><label class="form-label small">Add note</label><input type="text" name="note" class="form-control" placeholder="e.g. Called customer, waiting for new bank details"></div>
+                                <div class="col-md-4"><label class="form-label small">Priority</label>
+                                    <select name="priority" class="form-select"><option th:each="p : ${priorities}" th:value="${p}" th:text="${p}" th:selected="${p == c.priority}"></option></select></div>
+                                <div class="col-12"><button class="btn btn-navy btn-sm">Save</button></div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header">Case notes</div>
+                        <div class="card-body"><pre class="small mb-0" style="white-space:pre-wrap" th:text="${c.officerNotes != null ? c.officerNotes : 'No notes yet.'}"></pre></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

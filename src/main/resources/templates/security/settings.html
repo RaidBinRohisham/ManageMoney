@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Account Security')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Account Security', 'M7 · User Access & Authentication')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4"><div class="card stat"><div class="label">Password last changed</div>
+                    <div class="fw-semibold mt-1" th:text="${lastPasswordChange != null} ? ${#temporals.format(lastPasswordChange, 'dd MMM yyyy, HH:mm')} : 'Unknown'">-</div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="label">Devices used to sign in</div><div class="value" th:text="${deviceCount}">0</div></div></div>
+                <div class="col-md-4"><div class="card stat"><div class="label">Failed sign-in attempts</div><div class="value" th:classappend="${failedCount > 0} ? 'text-danger'" th:text="${failedCount}">0</div>
+                    <a class="small" th:href="@{/security/activity}">View my login activity</a></div></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <form class="card" th:action="@{/security/password}" method="post" id="pwForm">
+                        <div class="card-header"><i class="bi bi-key"></i> Change password</div>
+                        <div class="card-body">
+                            <div class="mb-3"><label class="form-label" for="currentPassword">Current password</label>
+                                <input type="password" class="form-control" id="currentPassword" name="currentPassword" autocomplete="current-password" required></div>
+                            <div class="mb-2"><label class="form-label" for="newPassword">New password</label>
+                                <input type="password" class="form-control" id="newPassword" name="newPassword" autocomplete="new-password" required></div>
+                            <ul class="list-unstyled small mb-3" id="pwRules">
+                                <li data-rule="len"><i class="bi bi-circle"></i> At least 8 characters</li>
+                                <li data-rule="upper"><i class="bi bi-circle"></i> An uppercase letter</li>
+                                <li data-rule="lower"><i class="bi bi-circle"></i> A lowercase letter</li>
+                                <li data-rule="digit"><i class="bi bi-circle"></i> A number</li>
+                                <li data-rule="symbol"><i class="bi bi-circle"></i> A symbol (for example @ # !)</li>
+                                <li class="text-muted"><i class="bi bi-info-circle"></i> Not one of your last <span th:text="${historySize}">3</span> passwords</li>
+                            </ul>
+                            <div class="mb-3"><label class="form-label" for="confirmPassword">Confirm new password</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
+                                <div class="small text-danger d-none" id="pwMismatch">The passwords do not match.</div></div>
+                            <button class="btn btn-navy">Change password</button>
+                            <p class="small text-muted mt-2 mb-0">Changing your password signs out every other session of your account.</p>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-lg-5">
+                    <div class="card mb-3">
+                        <div class="card-header"><i class="bi bi-laptop"></i> Sessions</div>
+                        <div class="card-body">
+                            <p class="small">Signed in on a shared or lost device? Sign out everywhere except this browser.</p>
+                            <form th:action="@{/security/sign-out-others}" method="post" onsubmit="return confirm('Sign out all other sessions of your account?')">
+                                <button class="btn btn-outline-danger"><i class="bi bi-box-arrow-right"></i> Sign out all other sessions</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-body small">
+                        <p class="fw-semibold mb-2">How we protect your account</p>
+                        <ul class="mb-0 ps-3">
+                            <li>Every sign-in needs a one-time password (OTP). 3 wrong OTPs lock the account.</li>
+                            <li>You get a security alert when you sign in from a new device or browser.</li>
+                            <li>Opening restricted pages 3 times signs you out automatically.</li>
+                            <li>Password changes are recorded in the audit log and reviewed by an auditor.</li>
+                        </ul>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (function () {
+        var pw = document.getElementById('newPassword');
+        var confirmPw = document.getElementById('confirmPassword');
+        var mismatch = document.getElementById('pwMismatch');
+        var rules = {
+            len: function (v) { return v.length >= 8; },
+            upper: function (v) { return /[A-Z]/.test(v); },
+            lower: function (v) { return /[a-z]/.test(v); },
+            digit: function (v) { return /\d/.test(v); },
+            symbol: function (v) { return /[^A-Za-z0-9]/.test(v); }
+        };
+        function update() {
+            var v = pw.value;
+            document.querySelectorAll('#pwRules li[data-rule]').forEach(function (li) {
+                var ok = rules[li.getAttribute('data-rule')](v);
+                li.classList.toggle('text-success', ok);
+                li.querySelector('i').className = ok ? 'bi bi-check-circle-fill' : 'bi bi-circle';
+            });
+            mismatch.classList.toggle('d-none', !confirmPw.value || confirmPw.value === v);
+        }
+        pw.addEventListener('input', update);
+        confirmPw.addEventListener('input', update);
+    })();
+</script>
+</body>
+</html>

@@ -52,6 +52,11 @@ public class WalletCreditService {
         return t;
     }
 
+    /** MC004: true if this payout reference was already credited (a confirmed duplicate). */
+    public boolean alreadyCredited(String sourceRef) {
+        return sourceRef != null && transactionRepository.existsBySourceRefAndType(sourceRef, TxnType.CREDIT);
+    }
+
     @Transactional
     public WalletTransaction debit(User user, BigDecimal amount, String category, String description, String sourceRef, String actor) {
         Wallet wallet = walletRepository.findByUser(user)

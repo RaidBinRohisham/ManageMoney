@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Login Activity')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('My Login Activity', 'M7 · User Access & Authentication')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="card stat"><div class="label">Successful sign-ins</div><div class="value text-success" th:text="${successCount}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Failed attempts</div><div class="value text-danger" th:text="${failedCount}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Forced sign-outs</div><div class="value" th:text="${forcedCount}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Previous sign-in</div>
+                    <div class="fw-semibold mt-1" th:text="${lastSuccess != null} ? ${#temporals.format(lastSuccess.timestamp, 'dd MMM yyyy, HH:mm')} : 'This is your first'">-</div>
+                    <div class="small text-muted" th:if="${lastSuccess != null}" th:text="${T(com.i9core.managemoney.service.UserAccessService).device(lastSuccess.userAgent)}"></div></div></div>
+            </div>
+            <div class="alert alert-warning d-flex gap-2" th:if="${failedCount > 0}">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>There were failed sign-in attempts on your account. If you don't recognise them, change your password and contact Etiqa.</div>
+            </div>
+            <div class="card">
+                <div class="card-header">Last 50 sign-in events</div>
+                <table class="table">
+                    <thead><tr><th>Time</th><th>Result</th><th>Device</th><th>IP address</th><th>Note</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${history}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(a.timestamp, 'dd MMM yyyy, HH:mm:ss')}"></td>
+                        <td><span class="badge-st" th:classappend="'st-' + ${a.result}" th:text="${#strings.replace(a.result, '_', ' ')}"></span></td>
+                        <td class="small" th:text="${T(com.i9core.managemoney.service.UserAccessService).device(a.userAgent)}"></td>
+                        <td class="mono small" th:text="${a.ipAddress}"></td>
+                        <td class="small text-muted" th:text="${a.note}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(history)}"><td colspan="5" class="empty">No sign-in activity yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">After 3 wrong OTP codes the account is locked. After 3 attempts to open restricted pages you are signed out automatically.</p>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compliance Report')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Compliance Report', 'M8 · Compliance & Monitoring')}"></header>
+        <div class="content" th:with="t=${report.totals()}">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3 no-print"><div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/officer/compliance-report}" method="get">
+                    <div class="col-md-3"><label class="form-label small">From</label><input type="date" name="from" class="form-control" th:value="${report.from()}"></div>
+                    <div class="col-md-3"><label class="form-label small">To</label><input type="date" name="to" class="form-control" th:value="${report.to()}"></div>
+                    <div class="col-md-6 d-flex gap-2">
+                        <button class="btn btn-navy">Generate</button>
+                        <a class="btn btn-outline-success" th:href="@{/officer/compliance-report/export.csv(from=${report.from()}, to=${report.to()})}"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+                    </div>
+                </form>
+            </div></div>
+            <div class="d-flex justify-content-between mb-3">
+                <h5 class="fw-bold mb-0" th:text="'Security & payout monitoring, ' + ${#temporals.format(report.from(), 'dd MMM yyyy')} + ' to ' + ${#temporals.format(report.to(), 'dd MMM yyyy')}"></h5>
+                <span class="text-muted small" th:text="'Generated ' + ${#temporals.format(report.generatedAt(), 'dd MMM yyyy, HH:mm')}"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3"><div class="card stat"><div class="label">Successful sign-ins (MFA)</div><div class="value text-success" th:text="${t['MFA_VERIFIED']}">0</div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Security incidents</div><div class="value text-danger" th:text="${report.securityIncidents()}">0</div>
+                    <div class="small text-muted" th:text="${t['LOGIN_FAILED']} + ' wrong password · ' + ${t['MFA_FAILED']} + ' wrong OTP · ' + ${t['BYPASS_ATTEMPT']} + ' bypass'"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Payout failures</div><div class="value" th:text="${t['PAYOUT_FAILED']}">0</div>
+                    <div class="small text-muted" th:text="${t['PAYOUT_RETRY']} + ' retries · ' + ${report.escalations()} + ' escalated · ' + ${t['PAYOUT_REVERSED']} + ' reversed'"></div></div></div>
+                <div class="col-md-3"><div class="card stat"><div class="label">Flagged entries pending review</div><div class="value" th:classappend="${report.pendingReview() > 0} ? 'text-danger'" th:text="${report.pendingReview()}">0</div></div></div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-4">
+                    <div class="card h-100"><div class="card-header">Account protection (M7)</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Locked: wrong password</dt><dd th:text="${t['ACCOUNT_LOCKED']}"></dd></div>
+                        <div class="dl-row"><dt>Locked: wrong OTP</dt><dd th:text="${t['MFA_LOCKED']}"></dd></div>
+                        <div class="dl-row"><dt>Forced sign-outs (MC003)</dt><dd th:text="${t['ACCOUNT_PROTECTION_APPLIED']}"></dd></div>
+                    </dl></div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100"><div class="card-header">Payout integrity (MC004)</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Potential duplicates held</dt><dd th:text="${t['POTENTIAL_DUPLICATE_HELD']}"></dd></div>
+                        <div class="dl-row"><dt>Duplicates blocked</dt><dd th:text="${t['DUPLICATE_PAYOUT_BLOCKED']}"></dd></div>
+                        <div class="dl-row"><dt>Cases resolved</dt><dd th:text="${t['CASE_RESOLVED']}"></dd></div>
+                        <div class="dl-row"><dt>Data changes logged</dt><dd th:text="${t['DATA_CHANGED']}"></dd></div>
+                    </dl></div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100"><div class="card-header">Wallet top-up (UC017) &amp; account security</div><div class="card-body"><dl class="mb-0">
+                        <div class="dl-row"><dt>Top-ups requested</dt><dd th:text="${t['TOPUP_REQUESTED']}"></dd></div>
+                        <div class="dl-row"><dt>Top-ups successful</dt><dd th:text="${t['TOPUP_SUCCESSFUL']}"></dd></div>
+                        <div class="dl-row"><dt>Failed bank debits / retries</dt><dd th:text="${t['TOPUP_FAILED']} + ' / ' + ${t['TOPUP_RETRY']}"></dd></div>
+                        <div class="dl-row"><dt>Permanently failed</dt><dd th:text="${t['TOPUP_PERMANENTLY_FAILED']}"></dd></div>
+                        <div class="dl-row"><dt>Password changes</dt><dd th:text="${t['PASSWORD_CHANGED']}"></dd></div>
+                        <div class="dl-row"><dt>New-device sign-ins</dt><dd th:text="${t['NEW_DEVICE_LOGIN']}"></dd></div>
+                    </dl></div></div>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-lg-4">
+                    <div class="card h-100"><div class="card-header">Notification delivery (UC020)</div>
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Channel</th><th class="text-end">Sent</th><th class="text-end">Retrying</th><th class="text-end">Failed</th></tr></thead>
+                            <tbody>
+                            <tr th:each="e : ${report.delivery()}">
+                                <td th:text="${#strings.replace(e.key, '_', '-')}"></td>
+                                <td class="text-end text-success" th:text="${e.value[0]}"></td>
+                                <td class="text-end" th:text="${e.value[1]}"></td>
+                                <td class="text-end text-danger" th:text="${e.value[2]}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header">Daily breakdown</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Date</th><th class="text-end" th:each="c : ${columns}" th:text="${c.value}"></th></tr></thead>
+                        <tbody>
+                        <tr th:each="row : ${report.days()}" th:classappend="${row.total() == 0} ? 'text-muted'">
+                            <td class="text-nowrap" th:text="${#temporals.format(row.date(), 'EEE dd MMM')}"></td>
+                            <td class="text-end" th:each="c : ${columns}" th:text="${row.counts()[c.key]}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Critical events in this period (latest 20)</div>
+                <table class="table table-sm">
+                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${report.critical()}">
+                        <td class="small text-nowrap" th:text="${#temporals.format(l.timestamp, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td class="mono" th:text="${l.actor}"></td>
+                        <td class="small fw-semibold" th:text="${l.action}"></td>
+                        <td class="small" th:text="${l.details}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(report.critical())}"><td colspan="4" class="empty">No critical events.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -22,6 +22,8 @@
             <div class="section">eMoney Wallet</div>
             <a class="nav-link" th:href="@{/wallet}" th:classappend="${currentPath == '/wallet'} ? 'active'"><i class="bi bi-wallet2"></i> My Wallet <span class="mod">M5</span></a>
             <a class="nav-link" th:href="@{/wallet/transactions}" th:classappend="${#strings.startsWith(currentPath, '/wallet/transactions')} ? 'active'"><i class="bi bi-list-ul"></i> Transactions <span class="mod">M5</span></a>
+            <a class="nav-link" th:href="@{/topup/new}" th:classappend="${currentPath == '/topup/new' or currentPath == '/topup/confirm'} ? 'active'"><i class="bi bi-plus-circle"></i> Top Up Wallet <span class="mod">M7</span></a>
+            <a class="nav-link" th:href="@{/topup}" th:classappend="${#strings.startsWith(currentPath, '/topup') and currentPath != '/topup/new' and currentPath != '/topup/confirm'} ? 'active'"><i class="bi bi-clock-history"></i> Top-up History <span class="mod">M7</span></a>
             <div class="section">Claims</div>
             <a class="nav-link" th:href="@{/claims/new}" th:classappend="${currentPath == '/claims/new'} ? 'active'"><i class="bi bi-file-earmark-plus"></i> Submit Claim <span class="mod">M1</span></a>
             <a class="nav-link" th:href="@{/claims}" th:classappend="${#strings.startsWith(currentPath, '/claims') and currentPath != '/claims/new'} ? 'active'"><i class="bi bi-folder2-open"></i> My Claims <span class="mod">M1</span></a>
@@ -40,20 +42,28 @@
             <a class="nav-link" th:href="@{/officer/reconciliation}" th:classappend="${currentPath == '/officer/reconciliation'} ? 'active'"><i class="bi bi-arrow-left-right"></i> Payout Records <span class="mod">M6</span></a>
             <a class="nav-link" th:href="@{/officer/reconciliation/discrepancies}" th:classappend="${#strings.startsWith(currentPath, '/officer/reconciliation/discrepancies')} ? 'active'"><i class="bi bi-exclamation-diamond"></i> Discrepancies <span class="mod">M6</span></a>
             <a class="nav-link" th:href="@{/officer/reconciliation/report}" th:classappend="${currentPath == '/officer/reconciliation/report'} ? 'active'"><i class="bi bi-file-bar-graph"></i> Recon Report <span class="mod">M6</span></a>
-            <a class="nav-link" th:href="@{/officer/credit}" th:classappend="${currentPath == '/officer/credit'} ? 'active'"><i class="bi bi-plus-circle"></i> Credit eMoney <span class="mod">M7</span></a>
+            <a class="nav-link" th:href="@{/officer/credit}" th:classappend="${currentPath == '/officer/credit'} ? 'active'"><i class="bi bi-plus-circle"></i> Credit Adjustment <span class="mod">M7</span></a>
             <div class="section">Monitoring</div>
+            <a class="nav-link" th:href="@{/officer/monitoring}" th:classappend="${currentPath == '/officer/monitoring'} ? 'active'"><i class="bi bi-speedometer2"></i> Monitoring Dashboard <span class="mod">M8</span></a>
             <a class="nav-link" th:href="@{/officer/failures}" th:classappend="${currentPath == '/officer/failures'} ? 'active'"><i class="bi bi-arrow-repeat"></i> Failed Payouts <span class="mod">M8</span></a>
+            <a class="nav-link" th:href="@{/officer/escalations}" th:classappend="${#strings.startsWith(currentPath, '/officer/escalations')} ? 'active'"><i class="bi bi-flag"></i> Escalations <span class="mod">M8</span></a>
             <a class="nav-link" th:href="@{/officer/audit}" th:classappend="${currentPath == '/officer/audit'} ? 'active'"><i class="bi bi-journal-text"></i> Audit &amp; Change Log <span class="mod">M8</span></a>
+            <a class="nav-link" th:href="@{/officer/compliance-report}" th:classappend="${currentPath == '/officer/compliance-report'} ? 'active'"><i class="bi bi-clipboard-data"></i> Compliance Report <span class="mod">M8</span></a>
+            <a class="nav-link" th:href="@{/officer/topups}" th:classappend="${#strings.startsWith(currentPath, '/officer/topups')} ? 'active'"><i class="bi bi-receipt"></i> Top-up Report <span class="mod">M7</span></a>
         </th:block>
 
         <th:block th:if="${me.role.name() == 'ADMIN'}">
             <div class="section">Security</div>
             <a class="nav-link" th:href="@{/admin/users}" th:classappend="${#strings.startsWith(currentPath, '/admin/users')} ? 'active'"><i class="bi bi-people"></i> Manage Users <span class="mod">M2</span></a>
             <a class="nav-link" th:href="@{/admin/security}" th:classappend="${currentPath == '/admin/security'} ? 'active'"><i class="bi bi-shield-exclamation"></i> Security Events <span class="mod">M2</span></a>
+            <a class="nav-link" th:href="@{/admin/audit-review}" th:classappend="${currentPath == '/admin/audit-review'} ? 'active'"><i class="bi bi-patch-check"></i> Audit Review <span class="mod">M8</span></a>
         </th:block>
 
         <div class="section">General</div>
         <a class="nav-link" th:href="@{/notifications}" th:classappend="${currentPath == '/notifications'} ? 'active'"><i class="bi bi-bell"></i> Notifications <span class="mod">M8</span></a>
+        <a class="nav-link" th:href="@{/notifications/preferences}" th:classappend="${currentPath == '/notifications/preferences'} ? 'active'"><i class="bi bi-sliders"></i> Notification Settings <span class="mod">M8</span></a>
+        <a class="nav-link" th:href="@{/security/settings}" th:classappend="${currentPath == '/security/settings'} ? 'active'"><i class="bi bi-shield-lock"></i> Account Security <span class="mod">M7</span></a>
+        <a class="nav-link" th:href="@{/security/activity}" th:classappend="${currentPath == '/security/activity'} ? 'active'"><i class="bi bi-person-lock"></i> My Login Activity <span class="mod">M7</span></a>
         <a class="nav-link" th:href="@{/modules}" th:classappend="${currentPath == '/modules'} ? 'active'"><i class="bi bi-diagram-3"></i> System Modules</a>
         <a class="nav-link" th:href="@{/logout}"><i class="bi bi-box-arrow-left"></i> Log out</a>
     </nav>

@@ -8,30 +8,59 @@
         <header th:replace="~{fragments/layout :: topbar('Audit & Change Log', 'M8 · Compliance')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <div class="card mb-3"><div class="card-body">
-                <form class="row g-2 align-items-end" th:action="@{/officer/audit}" method="get">
-                    <div class="col-md-4"><label class="form-label small">Module</label>
-                        <select name="module" class="form-select"><option value="">All modules</option><option th:each="m : ${modules}" th:value="${m}" th:text="${m}" th:selected="${module == m}"></option></select></div>
-                    <div class="col-md-4 d-flex gap-2"><button class="btn btn-navy">Filter</button><button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print for BNM</button></div>
+            <div class="alert alert-warning d-flex justify-content-between align-items-center no-print" th:if="${pendingReview > 0 and me.role.name() == 'ADMIN'}">
+                <span><i class="bi bi-flag-fill me-1"></i><strong th:text="${pendingReview}">0</strong> flagged entries are waiting for audit review.</span>
+                <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/audit-review}">Review now</a>
+            </div>
+            <div class="card mb-3 no-print"><div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/officer/audit}" method="get" id="auditFilter">
+                    <div class="col-md-3"><label class="form-label small">Module</label>
+                        <select name="module" class="form-select"><option value="">All modules</option><option th:each="m : ${modules}" th:value="${m}" th:text="${m}" th:selected="${f.module() == m}"></option></select></div>
+                    <div class="col-md-2"><label class="form-label small">Severity</label>
+                        <select name="severity" class="form-select"><option value="">Any</option><option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${f.severity() == s}"></option></select></div>
+                    <div class="col-md-2"><label class="form-label small">Actor</label><input type="text" name="actor" class="form-control" th:value="${f.actor()}" placeholder="username"></div>
+                    <div class="col-md-2"><label class="form-label small">From</label><input type="date" name="from" class="form-control" th:value="${f.from()}"></div>
+                    <div class="col-md-2"><label class="form-label small">To</label><input type="date" name="to" class="form-control" th:value="${f.to()}"></div>
+                    <div class="col-md-1"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="flagged" value="true" id="fl" th:checked="${f.flaggedOnly()}"><label class="form-check-label small" for="fl">Flagged</label></div></div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-navy">Filter</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/officer/audit}">Clear</a>
+                        <a class="btn btn-outline-success" th:href="@{/officer/audit/export.csv(module=${f.module()}, severity=${f.severity()}, actor=${f.actor()}, from=${f.from()}, to=${f.to()}, flagged=${f.flaggedOnly()})}"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print for BNM</button>
+                    </div>
                 </form>
             </div></div>
             <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <span th:text="${#lists.size(logs)} + ' entries, ' + ${#temporals.format(f.from(), 'dd MMM yyyy')} + ' to ' + ${#temporals.format(f.to(), 'dd MMM yyyy')}"></span>
+                    <span class="small text-muted" th:if="${#lists.size(logs) >= limit}" th:text="'Showing the latest ' + ${limit} + '. Narrow the filter or export CSV for all.'"></span>
+                </div>
                 <table class="table table-sm">
-                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Module</th><th>Details</th><th>Severity</th></tr></thead>
+                    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Module</th><th>Details / change</th><th>Severity</th><th>Review</th></tr></thead>
                     <tbody>
                     <tr th:each="l : ${logs}">
                         <td class="small text-nowrap" th:text="${#temporals.format(l.timestamp, 'dd MMM yyyy, HH:mm:ss')}"></td>
                         <td class="mono" th:text="${l.actor}"></td>
                         <td class="small fw-semibold" th:text="${l.action}"></td>
                         <td class="small" th:text="${l.module}"></td>
-                        <td class="small" th:text="${l.details}"></td>
+                        <td class="small">
+                            <div th:text="${l.details}"></div>
+                            <div class="chg" th:if="${l.oldValue != null}">
+                                <span class="old" th:text="${l.oldValue}"></span> &rarr; <span class="new" th:text="${l.newValue}"></span>
+                                <span class="text-muted" th:if="${l.relatedTo != null}" th:text="'(' + ${l.relatedTo} + ')'"></span>
+                            </div>
+                        </td>
                         <td><span th:replace="~{fragments/layout :: badge(${l.severity})}"></span></td>
+                        <td class="small text-nowrap">
+                            <span th:if="${l.flagged and l.reviewedBy == null}" class="text-danger"><i class="bi bi-flag-fill"></i> Pending</span>
+                            <span th:if="${l.reviewedBy != null}" class="text-success" th:title="${l.reviewNote}"><i class="bi bi-check2-circle"></i> <span th:text="${l.reviewedBy}"></span></span>
+                        </td>
                     </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}"><td colspan="7" class="empty">No entries match the filter.</td></tr>
                     </tbody>
                 </table>
             </div>
-            <p class="small text-muted mt-2">Showing the latest 200 entries. Logs are append-only and cannot be edited from the application.</p>
-
+            <p class="small text-muted mt-2">Logs are append-only and cannot be edited or deleted from the application. Data changes record the old and new value (UC021).</p>
         </div>
     </main>
 </div>

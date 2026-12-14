@@ -8,22 +8,41 @@
         <header th:replace="~{fragments/layout :: topbar('Notifications', 'M8 · Notifications')}"></header>
         <div class="content">
             <div th:replace="~{fragments/layout :: alerts}"></div>
-            <div class="d-flex justify-content-end mb-3"><form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-outline-secondary btn-sm">Mark all as read</button></form></div>
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <div class="small text-muted">
+                    Delivered to: <span class="badge-st st-IN_APP">IN APP</span>
+                    <span class="badge-st st-EMAIL" th:if="${pref.emailEnabled}">EMAIL</span>
+                    <span class="badge-st st-SMS" th:if="${pref.smsEnabled}">SMS</span>
+                    <a class="ms-2" th:href="@{/notifications/preferences}"><i class="bi bi-sliders"></i> Change preferences</a>
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-outline-secondary btn-sm">Mark all as read</button></form>
+                    <form th:action="@{/notifications/delete-read}" method="post" onsubmit="return confirm('Delete all read notifications?')"><button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete read</button></form>
+                </div>
+            </div>
             <div class="card">
                 <div class="list-group list-group-flush">
                     <div class="list-group-item notif d-flex gap-3 py-3" th:each="n : ${notifications}" th:classappend="${!n.readFlag} ? 'unread'">
                         <i class="bi fs-5" th:classappend="${n.readFlag} ? 'bi-bell text-muted' : 'bi-bell-fill text-warning'"></i>
                         <div class="flex-grow-1">
-                            <div class="fw-semibold" th:text="${n.title}"></div>
+                            <div class="fw-semibold"><span th:text="${n.title}"></span> <span class="small text-muted fw-normal" th:if="${n.category != null}" th:text="'· ' + ${n.category}"></span></div>
                             <div th:text="${n.message}"></div>
-                            <div class="small text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}"></div>
+                            <div class="small text-muted d-flex flex-wrap gap-2 align-items-center mt-1">
+                                <span th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}"></span>
+                                <span th:each="d : ${n.deliveries}" class="badge-st"
+                                      th:classappend="${d.status.name() == 'SENT'} ? 'st-SENT' : (${d.status.name() == 'FAILED'} ? 'st-FORCED_LOGOUT' : 'st-GAVE_UP')"
+                                      th:title="${d.lastError != null ? d.lastError : 'Delivered to ' + d.destination}"
+                                      th:text="${d.channel} + ' ' + (${d.status.name() == 'SENT'} ? '✓' : (${d.status.name() == 'FAILED'} ? 'retrying' : '✗'))">EMAIL ✓</span>
+                            </div>
                         </div>
-                        <form th:unless="${n.readFlag}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post"><button class="btn btn-sm btn-link">Mark read</button></form>
+                        <div class="d-flex flex-column align-items-end">
+                            <form th:unless="${n.readFlag}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post"><button class="btn btn-sm btn-link">Mark read</button></form>
+                            <form th:action="@{/notifications/{id}/delete(id=${n.id})}" method="post"><button class="btn btn-sm btn-link text-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+                        </div>
                     </div>
                     <div class="empty" th:if="${#lists.isEmpty(notifications)}">No notifications.</div>
                 </div>
             </div>
-
         </div>
     </main>
 </div>

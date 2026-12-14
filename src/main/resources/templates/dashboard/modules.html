@@ -73,16 +73,24 @@
                 <div class="col-md-6">
                     <div class="card module-card h-100"><div class="card-body">
                         <div class="d-flex justify-content-between"><h6 class="fw-bold">M7 &middot; User Access &amp; Authentication</h6><span class="badge text-bg-light border">Maha</span></div>
-                        <div class="small text-muted mb-2">Registration, UC017 Credit eMoney Wallet, UC018 MFA Authentication, MC003 Bypass Authentication (interceptor blocks and logs)</div>
-                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/credit}">Credit eMoney</a>
+                        <div class="small text-muted mb-2">Registration, UC017 Credit eMoney Wallet (customer top-up from bank with OTP, automatic retry, permanently failed status, history and CSV report), UC018 MFA Authentication (account locks after 3 wrong OTPs), MC003 Bypass Authentication (interceptor blocks and logs, signs out after 3 attempts), account security (password history, sign out other sessions, new-device alerts), login activity history</div>
+                        <a class="small me-3" th:if="${me.role.name() == 'CUSTOMER'}" th:href="@{/topup/new}">Top up wallet</a>
+                        <a class="small me-3" th:if="${me.role.name() == 'CUSTOMER'}" th:href="@{/topup}">Top-up history</a>
+                        <a class="small me-3" th:href="@{/security/settings}">Account security</a>
+                        <a class="small me-3" th:href="@{/security/activity}">My login activity</a>
+                        <a class="small me-3" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/topups}">Top-up report</a>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/credit}">Credit adjustment</a>
                     </div></div>
                 </div>
                 <div class="col-md-6">
                     <div class="card module-card h-100"><div class="card-body">
                         <div class="d-flex justify-content-between"><h6 class="fw-bold">M8 &middot; Failure Handling, Compliance &amp; Monitoring</h6><span class="badge text-bg-light border">Maha</span></div>
-                        <div class="small text-muted mb-2">UC019 Handle Failure/Retry, UC020 Receive Notification, UC021 Audit &amp; Change Logging, MC004 Duplicate Payout</div>
+                        <div class="small text-muted mb-2">UC019 Handle Failure/Retry (scheduler + escalation), UC020 Receive Notification (in-app, e-mail, SMS with retry), UC021 Audit &amp; Change Logging (old/new values, auditor review), MC004 Duplicate Payout (block + four-eyes verification), compliance report with CSV export, monitoring dashboard</div>
                         <a class="small me-3" th:href="@{/notifications}">Notifications</a>
-                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/failures}">Failed payouts</a>
+                        <a class="small me-3" th:href="@{/notifications/preferences}">Preferences</a>
+                        <a class="small me-3" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/failures}">Failed payouts</a>
+                        <a class="small me-3" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/compliance-report}">Compliance report</a>
+                        <a class="small" th:if="${me.role.name() != 'CUSTOMER'}" th:href="@{/officer/monitoring}">Monitoring dashboard</a>
                     </div></div>
                 </div>
             </div>

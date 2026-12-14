@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Top-up Report')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Top-up Report', 'M7 · Credit eMoney Wallet')}"></header>
+        <div class="content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div class="card mb-3 no-print"><div class="card-body">
+                <form class="row g-2 align-items-end" th:action="@{/officer/topups}" method="get">
+                    <div class="col-md-3"><label class="form-label small">Customer username</label><input type="text" name="customer" class="form-control" th:value="${customer}" placeholder="e.g. ali"></div>
+                    <div class="col-md-2"><label class="form-label small">Status</label>
+                        <select name="status" class="form-select"><option value="">All</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.replace(s, '_', ' ')}" th:selected="${status == s.name()}"></option></select></div>
+                    <div class="col-md-2"><label class="form-label small">From</label><input type="date" name="from" class="form-control" th:value="${from}"></div>
+                    <div class="col-md-2"><label class="form-label small">To</label><input type="date" name="to" class="form-control" th:value="${to}"></div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-navy">Filter</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/officer/topups}">Clear</a>
+                        <a class="btn btn-outline-success" th:href="@{/officer/topups/export.csv(customer=${customer}, status=${status}, from=${from}, to=${to})}"><i class="bi bi-filetype-csv"></i> CSV</a>
+                        <button type="button" class="btn btn-outline-secondary" onclick="window.print()" title="Print"><i class="bi bi-printer"></i></button>
+                    </div>
+                </form>
+            </div></div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-2"><div class="card stat"><div class="label">Requests</div><div class="value" th:text="${summary.count()}">0</div></div></div>
+                <div class="col-md-2"><div class="card stat"><div class="label">Successful</div><div class="value text-success" th:text="${summary.successful()}">0</div></div></div>
+                <div class="col-md-2"><div class="card stat"><div class="label">Waiting for retry</div><div class="value" th:text="${summary.failed()}">0</div></div></div>
+                <div class="col-md-2"><div class="card stat"><div class="label">Permanently failed</div><div class="value text-danger" th:text="${summary.permanentlyFailed()}">0</div></div></div>
+                <div class="col-md-2"><div class="card stat"><div class="label">Total credited</div><div class="value" style="font-size:1.25rem" th:text="'RM ' + ${#numbers.formatDecimal(summary.totalCredited(), 1, 'COMMA', 2, 'POINT')}">0</div></div></div>
+                <div class="col-md-2"><div class="card stat"><div class="label">Success rate</div><div class="value" th:text="${summary.successRate()} + '%'">0%</div>
+                    <div class="progress mt-1" style="height:6px"><div class="progress-bar bg-success" th:style="'width:' + ${summary.successRate()} + '%'"></div></div></div></div>
+            </div>
+            <div class="card">
+                <div class="card-header" th:text="'Wallet top-ups (UC017), ' + ${#temporals.format(from, 'dd MMM yyyy')} + ' to ' + ${#temporals.format(to, 'dd MMM yyyy')}"></div>
+                <table class="table table-sm">
+                    <thead><tr><th>Reference</th><th>Customer</th><th>Requested</th><th>From bank</th><th class="text-end">Amount</th><th>Status</th><th>Retries</th><th>Bank response</th><th class="no-print"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${topups}">
+                        <td class="mono small" th:text="${t.refNo}"></td>
+                        <td><div th:text="${t.user.fullName}"></div><div class="small text-muted mono" th:text="${t.user.username}"></div></td>
+                        <td class="small text-nowrap" th:text="${#temporals.format(t.requestedAt, 'dd MMM yyyy, HH:mm')}"></td>
+                        <td class="small"><span th:text="${t.bankAccount.bankName}"></span> <span class="mono text-muted" th:text="${T(com.i9core.managemoney.service.BankAccountService).mask(t.bankAccount.accountNo)}"></span></td>
+                        <td class="text-end" th:text="'RM ' + ${#numbers.formatDecimal(t.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td><span th:replace="~{fragments/layout :: badge(${t.status})}"></span></td>
+                        <td class="small" th:text="${t.retryCount} + ' / ' + ${maxRetries}"></td>
+                        <td class="small text-danger" th:text="${t.failureReason}"></td>
+                        <td class="no-print text-end">
+                            <form th:if="${t.status.name() == 'FAILED' and t.retryCount lt maxRetries}" th:action="@{/officer/topups/{id}/retry(id=${t.id})}" method="post"><button class="btn btn-sm btn-gold"><i class="bi bi-arrow-repeat"></i> Retry</button></form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(topups)}"><td colspan="9" class="empty">No top-ups match the filter.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Success rate = successful / (successful + permanently failed). Failed top-ups are retried by the scheduler every 2 minutes, up to <span th:text="${maxRetries}">3</span> times.</p>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
